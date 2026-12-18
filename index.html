@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="./assets/map.css">
-<link rel="stylesheet" href="./assets/style.css">
+<link rel="stylesheet" href="./assets/style.css?v=20261218c">
 </head>
 <body>
 <header><div class="wrap mast">
@@ -71,8 +71,18 @@
 
 
 </section>
-<section id="compare"><div class="heading"><h2>단지 비교</h2><span>최대 5개 단지 · 동일 면적 환산</span></div>
-<p class="note" id="compare-scope" aria-live="polite"></p><div id="choices"></div><div id="compare-table" class="scroll" aria-live="polite"></div></section>
+<section id="compare"><div class="heading"><h2>단지 비교</h2><span>동일 면적 환산</span></div>
+<p class="note" id="compare-scope" aria-live="polite"></p>
+<div class="compare-tools">
+  <button id="compare-all" type="button">전체 선택</button><button id="compare-clear" type="button">전체 해제</button>
+  <span id="compare-count" role="status"></span>
+  <label class="compare-sort">정렬 <select id="compare-sort">
+    <option value="iqd:desc">㎡당 호가 높은 순</option><option value="iqd:asc">㎡당 호가 낮은 순</option>
+    <option value="units:desc">세대수 많은 순</option><option value="units:asc">세대수 적은 순</option>
+    <option value="sampleCount:desc">표본수 많은 순</option><option value="sampleCount:asc">표본수 적은 순</option>
+  </select></label>
+</div>
+<div id="choices"></div><div id="compare-table" class="scroll" aria-live="polite"></div></section>
 <section id="trend"><p class="note">지역별 보고서 원문·최신 통계: <a href="https://ibaity.com/statistics" target="_blank" rel="noopener noreferrer">Ibaity 부동산 통계 ↗</a></p><div class="heading"><h2 id="trend-title">분기별 호가 추이</h2>
 <div><select id="series" aria-label="그래프 대상"></select>
 <select id="period" aria-label="집계 간격"><option value="q">분기별</option><option value="m">월별</option><option value="y">연도별</option></select>
@@ -113,6 +123,6 @@
 <script src="./assets/excel.js"></script>
 <script src="./assets/map.js"></script>
 <script src="./assets/news.js"></script>
-<script src="./assets/app.js?v=20261218b"></script>
+<script src="./assets/app.js?v=20261218c"></script>
 </body></html>
 
