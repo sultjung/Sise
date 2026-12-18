@@ -38,18 +38,24 @@ function renderList(){
   const qualify=d=>({all:true,none:!d.sampleCount,rank:d.sampleCount>=config.minimumRank,limited:d.sampleCount>0&&d.sampleCount<config.minimumRank})[$('quality-filter').value];
   visibleKeys=Object.keys(src).filter(k=>nat||qualify(src[k]));
   const tier=d=>d.sampleCount>=config.minimumRank?0:d.sampleCount?1:2;
-  visibleKeys.sort((a,b)=>nat?src[b].usd-src[a].usd:tier(src[a])-tier(src[b])||(tier(src[a])===0?src[b].iqd-src[a].iqd:src[a].nameKr.localeCompare(src[b].nameKr,'ko')));
+  visibleKeys.sort((a,b)=>{
+    const x=src[a][nat?'usd':'iqd'],y=src[b][nat?'usd':'iqd'];
+    if(Number.isFinite(x)!==Number.isFinite(y))return Number.isFinite(x)?-1:1;
+    if(Number.isFinite(x)&&x!==y)return y-x;
+    return src[a].nameKr.localeCompare(src[b].nameKr,'ko');
+  });
   $('list-panel-count').textContent=visibleKeys.length+' / '+Object.keys(src).length;
   $('view-section-title').textContent=nat?'이라크 주별 시세':reg?'바그다드 지역별 시세':'바그다드 아파트 단지별 시세';
   $('view-section-note').textContent=nat?config.nationalDate+' 기준 Ibaity 가격 범위 중간값 · 인구는 2024년 총조사 · 상단 매물 필터 미적용':
-    (reg?'단지별 ㎡당 호가 중앙값의 중앙값':'단지별 ㎡당 호가 중앙값')+' · 최근 '+$('days').value+'일 · '+scopeName()+' · 표본 등급 A 20건 이상, B 10–19건, C 5–9건, D 1–4건 · 5건 미만은 순위 제외';
+    (reg?'단지별 ㎡당 호가 중앙값의 중앙값':'단지별 ㎡당 호가 중앙값')+' · 최근 '+$('days').value+'일 · '+scopeName()+' · 표본 등급 A 20건 이상, B 10–19건, C 5–9건, D 1–4건 · ㎡당 호가 높은 순 · 5건 미만은 순위 제외(참고)';
   $('list-panel-title').textContent=nat?'이라크 주별 자료':reg?'지역별 아파트':'아파트 단지';
   $('map-panel-count').textContent=nat?'주도 기준 대표 위치':'진한 주황색일수록 높은 값 · 회색은 자료 없음';
-  $('district-list').innerHTML=visibleKeys.map((k,i)=>{
+  let rank=0;
+  $('district-list').innerHTML=visibleKeys.map(k=>{
     const d=src[k];
     const detail=nat?'인구 '+nfmt(d.population/10000)+'만명 · 가구당 '+d.avgHouseholdSize+'명 · 천 명당 주택 '+d.housingPer1000+'호':
       d.sampleCount+'건'+(reg?' · '+d.groupCount+'개 단지':'')+(d.last?' · '+d.last:'')+(d.grade==='—'?'':' · '+d.grade+'등급');
-    return '<button class="district-row'+(selectedHistoryKey===k?' active':'')+'" data-key="'+k+'"><small>'+(!nat&&tier(d)?'–':String(i+1).padStart(2,'0'))+'</small><span>'+esc(d.nameKr)+'<small>'+esc(detail)+'</small></span><b>'+(nat?money(d.usd*RATE):metricLabel(d))+'</b></button>';
+    return '<button class="district-row'+(selectedHistoryKey===k?' active':'')+'" data-key="'+k+'"><small>'+(!nat&&tier(d)?'–':String(++rank).padStart(2,'0'))+'</small><span>'+esc(d.nameKr)+'<small>'+esc(detail)+'</small></span><b>'+(nat?money(d.usd*RATE):metricLabel(d))+'</b></button>';
   }).join('')||'<p class="empty">조건을 충족하는 표본이 없습니다.</p>';
   $('district-list').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     if(mapUI)mapUI.select(b.dataset.key);
@@ -57,7 +63,7 @@ function renderList(){
   });
 }
 function sortedCompareKeys(){
-  const mode=$('compare-sort').value;
+  const mode=$('compare-sort').value||'iqd:desc';
   const [field,direction]=mode.split(':');
   return orderedComplexKeys.filter(k=>compareKeys.has(k)).sort((a,b)=>{
     const x=complexes[a][field],y=complexes[b][field];
@@ -82,9 +88,18 @@ function renderCompare(){
   $('compare-clear').disabled=compareKeys.size===0;
   $('choices').querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',compareKeys.has(btn.dataset.key)));
   const keys=sortedCompareKeys();
-  $('compare-table').innerHTML=keys.length<2?'<p class="empty">단지를 두 곳 이상 선택하세요.</p>':table(compareHead,compareRows(keys).map(row=>row.map((v,i)=>v==null?'—':i===7?percent(v):[5,6].includes(i)?nfmt(v):esc(v))))+
+  $('compare-table').innerHTML=!keys.length?'<p class="empty">비교할 단지를 선택하세요.</p>':table(compareHead,compareRows(keys).map((row,j)=>row.map((v,i)=>i===0?'<button type="button" class="compare-trend-link" data-key="'+esc(keys[j])+'" title="분기별 호가 추이 보기">'+esc(v)+'</button>':v==null?'—':i===7?percent(v):[5,6].includes(i)?nfmt(v):esc(v))))+
     '<p class="note">'+currencyMode+' 기준 · 100㎡ 환산은 단지 전체 중앙 단가를 적용한 비교값입니다. 비스마야 기준 분양가와 비교하며 표본 5건 미만은 참고용입니다. 조건 미확인은 현금·완납을 뜻하지 않으며, 기재된 금액이 총액인지 원문 확인이 필요합니다.</p>';
   $('compare-table').querySelectorAll('tbody tr').forEach((row,i)=>row.classList.toggle('compare-bismayah',keys[i]===bKey));
+  $('compare-table').querySelectorAll('.compare-trend-link').forEach(btn=>btn.onclick=()=>showComplexTrend(btn.dataset.key));
+}
+function showComplexTrend(key){
+  if(!Object.hasOwn(complexes,key))return;
+  // A prefixed selection opens a single-complex trend independently of the map mode.
+  selectedHistoryKey='compare:'+key;
+  $('period').value='q';
+  renderTrend();
+  $('trend').scrollIntoView({block:'start'});
 }
 function initCompare(){
   orderedComplexKeys.forEach(k=>compareKeys.add(k));
