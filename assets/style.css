@@ -128,3 +128,15 @@ th{background:var(--pale);font-weight:600}
   th,td{padding:12px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compare controls: use the existing palette and responsive wrapping. */
+.compare-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+#compare-count{font-size:13px;color:var(--grey);font-weight:600}
+.compare-sort{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;color:var(--grey)}
+#compare #choices{margin:0 0 20px}
+#choices [data-key="bismayah_complex"]{border-color:#bd4900;color:#bd4900;font-weight:700}
+#choices [data-key="bismayah_complex"][aria-pressed=true]{background:#bd4900;color:#fff}
+#choices [data-key="bismayah_complex"][aria-pressed=true]:hover{background:#a43f00}
+#compare-table .compare-bismayah td{background:#fff1e7;color:#9d3700;font-weight:600}
+#compare-table .compare-bismayah td:first-child{box-shadow:inset 3px 0 var(--orange)}
+@media(max-width:730px){.compare-sort{margin-left:0;flex-basis:100%}}
