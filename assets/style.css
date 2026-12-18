@@ -140,3 +140,7 @@ th{background:var(--pale);font-weight:600}
 #compare-table .compare-bismayah td{background:#fff1e7;color:#9d3700;font-weight:600}
 #compare-table .compare-bismayah td:first-child{box-shadow:inset 3px 0 var(--orange)}
 @media(max-width:730px){.compare-sort{margin-left:0;flex-basis:100%}}
+
+/* Linked complex names open the corresponding quarterly price history. */
+#compare-table .compare-trend-link{display:inline;padding:0;border:0;min-height:0;background:transparent;font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer}
+#compare-table .compare-trend-link:hover{color:#bd4900}
