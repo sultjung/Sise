@@ -21,7 +21,7 @@ function renderCards(){
       '<div class="card-bottom">'+(d.sampleCount?link(linkFor(d.rows[0]),'최근 등록 '+d.last):'조건에 맞는 매물이 없습니다')+'</div></article>';
   }).join('');
   $('policy').innerHTML='매매 호가 중앙값 · 실거래가 미확인　/　'+link('https://964media.com/296624/','2025년 등록자 기준 분양가')+'　㎡당 990,000 IQD (발표 기준 $750) · 화면은 설정 환율로 일괄 환산'+
-    ($('scope').value==='strict'?'':'<br><b class="accent">참고용 자료를 포함했습니다. 기본 시세와 집계 대상이 다릅니다.</b>');
+    ($('scope').value==='strict'?'':'<br><b class="accent">조건 미확인 매물을 포함합니다. 현금·완납 또는 총매매가로 확인된 것은 아닙니다.</b>');
   $('audit-title').textContent='매물 검증 내역　최근 '+$('days').value+'일 · '+recent.length+'건 중 '+included.length+'건 반영　/　비스마야 '+b.sampleCount+'건';
   const previous=ledger.weeks.at(-2);
   const previousIDs=new Set((previous?.refs||[]).map(i=>ledger.versions[i].id));
@@ -59,11 +59,13 @@ function renderList(){
 function compareRows(){
   return [...compareKeys].map(k=>{
     const d=complexes[k];
-    return [d.nameKr,d.unitsLabel||'확인 중',d.sampleCount,d.grade,convert(d.iqd),convert(d.iqd===null?null:d.iqd*100),d.gap==null?null:+d.gap.toFixed(1),d.last||null];
+    const cash=d.rows.filter(r=>r.terms==='cash').length, uncertain=d.rows.filter(r=>['unspecified','missing','clear'].includes(r.terms)).length;
+    return [d.nameKr,d.unitsLabel||'확인 중',d.sampleCount,cash+' / '+uncertain,d.grade,convert(d.iqd),convert(d.iqd===null?null:d.iqd*100),d.gap==null?null:+d.gap.toFixed(1),d.last||null];
   });
 }
-const compareHead=['단지명','세대수','표본','등급','㎡당 호가','100㎡ 환산','분양가 대비 (%)','최근 등록'];
+const compareHead=['단지명','세대수','표본','현금 명시 / 조건 미확인','등급','㎡당 호가','100㎡ 환산','분양가 대비 (%)','최근 등록'];
 function renderCompare(){
+  $('compare-scope').textContent='적용 조건: '+scopeName()+' · 최근 '+$('days').value+'일 · 조건을 바꾸면 단지 비교와 추이에도 함께 적용됩니다.';
   $('choices').innerHTML=orderedComplexKeys.map(k=>'<button data-key="'+k+'" aria-pressed="'+compareKeys.has(k)+'" '+(!compareKeys.has(k)&&compareKeys.size>=5?'disabled':'')+'>'+esc(complexes[k].nameKr)+'</button>').join('');
   $('choices').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
     const k=btn.dataset.key;
@@ -71,8 +73,8 @@ function renderCompare(){
     else if(compareKeys.size<5)compareKeys.add(k);
     renderCompare();
   });
-  $('compare-table').innerHTML=compareKeys.size<2?'<p class="empty">단지를 두 곳 이상 선택하세요.</p>':table(compareHead,compareRows().map(row=>row.map((v,i)=>v==null?'—':i===6?percent(v):[4,5].includes(i)?nfmt(v):esc(v))))+
-    '<p class="note">'+currencyMode+' 기준 · 100㎡ 환산은 단지 전체 중앙 단가를 적용한 비교값입니다. 비스마야 기준 분양가와 비교하며 표본 5건 미만은 참고용입니다.</p>';
+  $('compare-table').innerHTML=compareKeys.size<2?'<p class="empty">단지를 두 곳 이상 선택하세요.</p>':table(compareHead,compareRows().map(row=>row.map((v,i)=>v==null?'—':i===7?percent(v):[5,6].includes(i)?nfmt(v):esc(v))))+
+    '<p class="note">'+currencyMode+' 기준 · 100㎡ 환산은 단지 전체 중앙 단가를 적용한 비교값입니다. 비스마야 기준 분양가와 비교하며 표본 5건 미만은 참고용입니다. 조건 미확인은 현금·완납을 뜻하지 않으며, 기재된 금액이 총액인지 원문 확인이 필요합니다.</p>';
 }
 function refresh(){
   recalc();
@@ -145,3 +147,4 @@ start().catch(e=>{
   for(const id of ['units','market','compare','trend'])$(id).hidden=true;
 });
 loadNews();
+

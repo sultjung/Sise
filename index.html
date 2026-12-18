@@ -26,7 +26,7 @@
 <label>환산 기준 &nbsp;1 USD <input id="fx" type="number" min="1" max="100000" step="1" value="1320" aria-label="달러당 디나르 환산 기준"> IQD</label></div></div>
 <div id="error" role="alert" hidden></div>
 <section id="units"><div class="heading"><h2>비스마야 신도시</h2>
-<select id="scope" aria-label="집계 조건"><option value="strict">현금·완납 명시</option><option value="extended">조건 미기재 포함 · 참고</option><option value="raw">중복 의심·이상치 포함 · 검토용</option></select></div>
+<select id="scope" aria-label="집계 조건"><option value="strict">현금·완납 명시</option><option value="extended" selected>조건 미기재 포함 · 참고</option><option value="raw">중복 의심·이상치 포함 · 검토용</option></select></div>
 <div id="cards"></div>
 <div class="note" id="policy"></div>
 <details class="audit"><summary id="audit-title">매물 검증 내역</summary><div id="audit-body"></div></details>
@@ -72,8 +72,8 @@
 
 </section>
 <section id="compare"><div class="heading"><h2>단지 비교</h2><span>최대 5개 단지 · 동일 면적 환산</span></div>
-<div id="choices"></div><div id="compare-table" class="scroll"></div></section>
-<section id="trend"><div class="heading"><h2 id="trend-title">분기별 호가 추이</h2>
+<p class="note" id="compare-scope" aria-live="polite"></p><div id="choices"></div><div id="compare-table" class="scroll" aria-live="polite"></div></section>
+<section id="trend"><p class="note">지역별 보고서 원문·최신 통계: <a href="https://ibaity.com/statistics" target="_blank" rel="noopener noreferrer">Ibaity 부동산 통계 ↗</a></p><div class="heading"><h2 id="trend-title">분기별 호가 추이</h2>
 <div><select id="series" aria-label="그래프 대상"></select>
 <select id="period" aria-label="집계 간격"><option value="q">분기별</option><option value="m">월별</option><option value="y">연도별</option></select>
 <select id="type" aria-label="그래프 형태"><option value="line">선</option><option value="bar">막대</option></select></div></div>
@@ -108,10 +108,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
-<script src="./assets/pricing.js"></script>
-<script src="./assets/charts.js"></script>
+<script src="./assets/pricing.js?v=20261218b"></script>
+<script src="./assets/charts.js?v=20261218b"></script>
 <script src="./assets/excel.js"></script>
 <script src="./assets/map.js"></script>
 <script src="./assets/news.js"></script>
-<script src="./assets/app.js"></script>
+<script src="./assets/app.js?v=20261218b"></script>
 </body></html>
+

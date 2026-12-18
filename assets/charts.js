@@ -62,7 +62,8 @@ function renderTrend(){
   }
   body.push([nat?'출처':'상태',...chartData.map(d=>esc(d.status))]);
   $('history').innerHTML=table(['기간',...chartData.map(d=>esc(d.label))],body);
-  $('history-note').textContent=nat?'Baity 보고서의 실제 집계 기간과 평균 단가입니다. 지도에 표시한 특정일 가격 범위의 중간값과 기준이 다릅니다.':
+  $('history-note').textContent=nat?'기존에 정리된 Baity 보고서의 실제 집계 기간과 평균 단가입니다. 2024.01–2026.08 자료는 4개월 단위입니다. 원본 PDF는 저장소에 없어 개별 수치를 재검증하지 못했습니다. 지도와 단지별 호가의 집계 기준은 다릅니다.':
     '등록일 기준으로 각 기간에 같은 매물을 한 번만 셉니다. 상단의 최근 등록 기간은 적용하지 않습니다. '+(activeMode==='region'||key==='all'?'단지별 중앙값의 중앙값입니다. ':'')+
     '수집 시작일('+ledger.weeks[0].date+') 이전은 당시 남아 있던 매물만 반영합니다. 과거 일부·진행 중·5건 미만 구간은 증감률을 표시하지 않습니다. 빈 구간은 추정하지 않습니다.';
 }
+

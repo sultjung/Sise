@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const els={scope:{value:'strict',selectedOptions:[{textContent:'현금·완납 명시'}]},days:{value:'180'},choices:{innerHTML:'',querySelectorAll:()=>[]},'compare-table':{innerHTML:''},'compare-scope':{textContent:''}};
+const ctx={document:{getElementById:id=>els[id]},console};
+const pricing=fs.readFileSync('assets/pricing.js','utf8');
+const app=fs.readFileSync('assets/app.js','utf8').split('\nstart().catch')[0];
+vm.runInNewContext(pricing+'\n'+app+`\nconfig={minimumRank:5};
+complexes={bismayah_complex:{nameKr:'비스마야',officialIqd:990000},iraq_gate:{nameKr:'이라크 게이트'},mansour_city:{nameKr:'만수르'}};
+districts={}; orderedComplexKeys=Object.keys(complexes);
+ledger={versions:[{id:'a',key:'bismayah_complex',terms:'cash',checked:true,created:'2026-12-01',unit:1000000,price:100000000,area:100},{id:'b',key:'bismayah_complex',terms:'unspecified',created:'2026-12-02',unit:1400000,price:140000000,area:100}],weeks:[{date:'2026-12-18',refs:[0,1]}]}; latest=ledger.weeks[0];
+recalc(); renderCompare();`,ctx);
+assert.match(els['compare-table'].innerHTML,/1 \/ 0/);assert.match(els['compare-scope'].textContent,/현금/);
+els.scope.value='extended';els.scope.selectedOptions[0].textContent='조건 미기재 포함';
+vm.runInNewContext('recalc(); renderCompare()',ctx);
+assert.match(els['compare-table'].innerHTML,/1 \/ 1/);assert.match(els['compare-scope'].textContent,/조건 미기재 포함/);
+assert.match(els['compare-table'].innerHTML,/909/);
+console.log('Comparison responds to scope changes');
