@@ -29,15 +29,20 @@ function plot(series,bar){
   return html+'</svg>';
 }
 function renderTrend(){
-  const nat=activeMode==='national', mode=items();
+  const viewNat=activeMode==='national', mode=items();
+  const comparisonKey=selectedHistoryKey.startsWith('compare:')?selectedHistoryKey.slice(8):null;
+  const comparison=!!comparisonKey&&Object.hasOwn(complexes,comparisonKey);
+  const trendMode=comparison?'complex':activeMode;
+  const nat=trendMode==='national';
   const step={m:1,q:3,y:12}[$('period').value];
   $('period').hidden=nat;
-  if(!visibleKeys.includes(selectedHistoryKey)&&selectedHistoryKey!=='all')selectedHistoryKey='all';
+  if(!comparison&&!visibleKeys.includes(selectedHistoryKey)&&selectedHistoryKey!=='all')selectedHistoryKey='all';
   if(nat&&selectedHistoryKey==='all')selectedHistoryKey=national.baghdad?'baghdad':visibleKeys[0];
-  $('series').innerHTML=(nat?'':'<option value="all">표시 대상 전체</option>')+visibleKeys.map(k=>'<option value="'+k+'">'+esc(mode[k].nameKr)+'</option>').join('');
+  const comparisonOption=comparison?'<option value="'+esc(selectedHistoryKey)+'">'+esc(complexes[comparisonKey].nameKr)+' (단지 비교)</option>':'';
+  $('series').innerHTML=comparisonOption+(viewNat?'':'<option value="all">표시 대상 전체</option>')+visibleKeys.map(k=>'<option value="'+esc(k)+'">'+esc(mode[k].nameKr)+'</option>').join('');
   $('series').value=selectedHistoryKey;
-  const key=selectedHistoryKey;
-  $('trend-title').textContent=nat?'주별 보고서 평균 단가':({1:'월',3:'분기',12:'연도'})[step]+'별 호가 추이';
+  const key=comparison?comparisonKey:selectedHistoryKey;
+  $('trend-title').textContent=nat?'주별 보고서 평균 단가':(comparison?complexes[key].nameKr+' · ':'')+({1:'월',3:'분기',12:'연도'})[step]+'별 호가 추이';
   if(nat){
     chartData=reports.periods.map(p=>{
       const d=p.values[key];
@@ -45,8 +50,8 @@ function renderTrend(){
     });
   }else{
     chartData=(step===3?periodRows:periods(step,$('scope').value)).map(p=>{
-      const rows=p.rows.filter(r=>visibleKeys.includes(activeMode==='complex'?r.key:r.region));
-      return {...p,...statAt({rows},activeMode,key)};
+      const rows=comparison?p.rows:p.rows.filter(r=>visibleKeys.includes(trendMode==='complex'?r.key:r.region));
+      return {...p,...statAt({rows},trendMode,key)};
     });
   }
   chartData.forEach((p,i)=>{
@@ -63,7 +68,7 @@ function renderTrend(){
   body.push([nat?'출처':'상태',...chartData.map(d=>esc(d.status))]);
   $('history').innerHTML=table(['기간',...chartData.map(d=>esc(d.label))],body);
   $('history-note').textContent=nat?'기존에 정리된 Baity 보고서의 실제 집계 기간과 평균 단가입니다. 2024.01–2026.08 자료는 4개월 단위입니다. 원본 PDF는 저장소에 없어 개별 수치를 재검증하지 못했습니다. 지도와 단지별 호가의 집계 기준은 다릅니다.':
-    '등록일 기준으로 각 기간에 같은 매물을 한 번만 셉니다. 상단의 최근 등록 기간은 적용하지 않습니다. '+(activeMode==='region'||key==='all'?'단지별 중앙값의 중앙값입니다. ':'')+
+    '등록일 기준으로 각 기간에 같은 매물을 한 번만 셉니다. 상단의 최근 등록 기간은 적용하지 않습니다. '+(comparison?'단지 비교에서 선택한 단지의 추이로 지도 표본 필터는 적용하지 않습니다. ':trendMode==='region'||key==='all'?'단지별 중앙값의 중앙값입니다. ':'')+
     '수집 시작일('+ledger.weeks[0].date+') 이전은 당시 남아 있던 매물만 반영합니다. 과거 일부·진행 중·5건 미만 구간은 증감률을 표시하지 않습니다. 빈 구간은 추정하지 않습니다.';
 }
 
