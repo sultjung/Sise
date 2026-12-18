@@ -1,5 +1,5 @@
 'use strict';
-const compareKeys=new Set([bKey,'iraq_gate','mansour_city']);
+const compareKeys=new Set();
 const areas=[100,120,140];
 function byArea(a){
   const rows=complexes[bKey].rows.filter(r=>r.area===a);
@@ -56,8 +56,19 @@ function renderList(){
     else{selectedHistoryKey=b.dataset.key;renderTrend()}
   });
 }
-function compareRows(){
-  return [...compareKeys].map(k=>{
+function sortedCompareKeys(){
+  const mode=$('compare-sort').value;
+  const [field,direction]=mode.split(':');
+  return orderedComplexKeys.filter(k=>compareKeys.has(k)).sort((a,b)=>{
+    const x=complexes[a][field],y=complexes[b][field];
+    // Missing prices and unpublished unit counts always appear last.
+    if(Number.isFinite(x)!==Number.isFinite(y))return Number.isFinite(x)?-1:1;
+    if(Number.isFinite(x)&&x!==y)return direction==='asc'?x-y:y-x;
+    return complexes[a].nameKr.localeCompare(complexes[b].nameKr,'ko');
+  });
+}
+function compareRows(keys=sortedCompareKeys()){
+  return keys.map(k=>{
     const d=complexes[k];
     const cash=d.rows.filter(r=>r.terms==='cash').length, uncertain=d.rows.filter(r=>['unspecified','missing','clear'].includes(r.terms)).length;
     return [d.nameKr,d.unitsLabel||'확인 중',d.sampleCount,cash+' / '+uncertain,d.grade,convert(d.iqd),convert(d.iqd===null?null:d.iqd*100),d.gap==null?null:+d.gap.toFixed(1),d.last||null];
@@ -66,15 +77,27 @@ function compareRows(){
 const compareHead=['단지명','세대수','표본','현금 명시 / 조건 미확인','등급','㎡당 호가','100㎡ 환산','분양가 대비 (%)','최근 등록'];
 function renderCompare(){
   $('compare-scope').textContent='적용 조건: '+scopeName()+' · 최근 '+$('days').value+'일 · 조건을 바꾸면 단지 비교와 추이에도 함께 적용됩니다.';
-  $('choices').innerHTML=orderedComplexKeys.map(k=>'<button data-key="'+k+'" aria-pressed="'+compareKeys.has(k)+'" '+(!compareKeys.has(k)&&compareKeys.size>=5?'disabled':'')+'>'+esc(complexes[k].nameKr)+'</button>').join('');
+  $('compare-count').textContent=compareKeys.size+' / '+orderedComplexKeys.length+'개 단지 선택';
+  $('compare-all').disabled=compareKeys.size===orderedComplexKeys.length;
+  $('compare-clear').disabled=compareKeys.size===0;
+  $('choices').querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',compareKeys.has(btn.dataset.key)));
+  const keys=sortedCompareKeys();
+  $('compare-table').innerHTML=keys.length<2?'<p class="empty">단지를 두 곳 이상 선택하세요.</p>':table(compareHead,compareRows(keys).map(row=>row.map((v,i)=>v==null?'—':i===7?percent(v):[5,6].includes(i)?nfmt(v):esc(v))))+
+    '<p class="note">'+currencyMode+' 기준 · 100㎡ 환산은 단지 전체 중앙 단가를 적용한 비교값입니다. 비스마야 기준 분양가와 비교하며 표본 5건 미만은 참고용입니다. 조건 미확인은 현금·완납을 뜻하지 않으며, 기재된 금액이 총액인지 원문 확인이 필요합니다.</p>';
+  $('compare-table').querySelectorAll('tbody tr').forEach((row,i)=>row.classList.toggle('compare-bismayah',keys[i]===bKey));
+}
+function initCompare(){
+  orderedComplexKeys.forEach(k=>compareKeys.add(k));
+  $('choices').innerHTML=orderedComplexKeys.map(k=>'<button type="button" data-key="'+esc(k)+'" aria-pressed="true">'+esc(complexes[k].nameKr)+'</button>').join('');
   $('choices').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
     const k=btn.dataset.key;
     if(compareKeys.has(k))compareKeys.delete(k);
-    else if(compareKeys.size<5)compareKeys.add(k);
+    else compareKeys.add(k);
     renderCompare();
   });
-  $('compare-table').innerHTML=compareKeys.size<2?'<p class="empty">단지를 두 곳 이상 선택하세요.</p>':table(compareHead,compareRows().map(row=>row.map((v,i)=>v==null?'—':i===7?percent(v):[5,6].includes(i)?nfmt(v):esc(v))))+
-    '<p class="note">'+currencyMode+' 기준 · 100㎡ 환산은 단지 전체 중앙 단가를 적용한 비교값입니다. 비스마야 기준 분양가와 비교하며 표본 5건 미만은 참고용입니다. 조건 미확인은 현금·완납을 뜻하지 않으며, 기재된 금액이 총액인지 원문 확인이 필요합니다.</p>';
+  $('compare-all').onclick=()=>{orderedComplexKeys.forEach(k=>compareKeys.add(k));renderCompare()};
+  $('compare-clear').onclick=()=>{compareKeys.clear();renderCompare()};
+  $('compare-sort').onchange=renderCompare;
 }
 function refresh(){
   recalc();
@@ -109,6 +132,7 @@ async function start(){
   ledger=book; latest=book.weeks.at(-1);config=settings;reports=gov;
   ({complexes,districts,nationalGovernorates}=place);
   orderedComplexKeys=Object.keys(complexes);orderedRegionKeys=Object.keys(districts);
+  initCompare();
   national=Object.fromEntries(nationalGovernorates.map(d=>[d.key,d]));
   $('days').innerHTML=config.windows.map(n=>'<option value="'+n+'">최근 '+n+'일</option>').join('');
   $('days').value=180;
