@@ -1,0 +1,1391 @@
+{
+ "districts": {
+  "mansour": {
+   "nameKr": "알만수르",
+   "nameEn": "AL-MANSOUR",
+   "centroid": [
+    33.320317,
+    44.355281
+   ],
+   "coords": [
+    [
+     33.329776,
+     44.353199
+    ],
+    [
+     33.324756,
+     44.353456
+    ],
+    [
+     33.32533,
+     44.33835
+    ],
+    [
+     33.315863,
+     44.337406
+    ],
+    [
+     33.305462,
+     44.340324
+    ],
+    [
+     33.30288,
+     44.356031
+    ],
+    [
+     33.315105,
+     44.365935
+    ],
+    [
+     33.317512,
+     44.370622
+    ],
+    [
+     33.32031,
+     44.365988
+    ],
+    [
+     33.32325,
+     44.364443
+    ],
+    [
+     33.326047,
+     44.361696
+    ],
+    [
+     33.328055,
+     44.358005
+    ],
+    [
+     33.329776,
+     44.353199
+    ]
+   ]
+  },
+  "jadriya": {
+   "nameKr": "알자드리야",
+   "nameEn": "AL-JADRIYA",
+   "centroid": [
+    33.280201,
+    44.385953
+   ],
+   "coords": [
+    [
+     33.295171,
+     44.399651
+    ],
+    [
+     33.294598,
+     44.394329
+    ],
+    [
+     33.289862,
+     44.381798
+    ],
+    [
+     33.287279,
+     44.378365
+    ],
+    [
+     33.279817,
+     44.370554
+    ],
+    [
+     33.276732,
+     44.367636
+    ],
+    [
+     33.27257,
+     44.367121
+    ],
+    [
+     33.268049,
+     44.368065
+    ],
+    [
+     33.264317,
+     44.370897
+    ],
+    [
+     33.262953,
+     44.375618
+    ],
+    [
+     33.263599,
+     44.38257
+    ],
+    [
+     33.268479,
+     44.391582
+    ],
+    [
+     33.280248,
+     44.406259
+    ],
+    [
+     33.284266,
+     44.40377
+    ],
+    [
+     33.287279,
+     44.403255
+    ],
+    [
+     33.293019,
+     44.40008
+    ],
+    [
+     33.295171,
+     44.399651
+    ]
+   ]
+  },
+  "harthiya": {
+   "nameKr": "알하르씨야",
+   "nameEn": "AL-HARTHIYA",
+   "centroid": [
+    33.306314,
+    44.369063
+   ],
+   "coords": [
+    [
+     33.315105,
+     44.365935
+    ],
+    [
+     33.304273,
+     44.358253
+    ],
+    [
+     33.3037,
+     44.362673
+    ],
+    [
+     33.301691,
+     44.367437
+    ],
+    [
+     33.302193,
+     44.371857
+    ],
+    [
+     33.303807,
+     44.374088
+    ],
+    [
+     33.305529,
+     44.376663
+    ],
+    [
+     33.305421,
+     44.378723
+    ],
+    [
+     33.315105,
+     44.365935
+    ]
+   ]
+  },
+  "karrada": {
+   "nameKr": "알카라다",
+   "nameEn": "AL-KARRADA",
+   "centroid": [
+    33.296341,
+    44.418794
+   ],
+   "coords": [
+    [
+     33.295171,
+     44.399651
+    ],
+    [
+     33.292778,
+     44.400654
+    ],
+    [
+     33.287756,
+     44.403658
+    ],
+    [
+     33.284384,
+     44.40443
+    ],
+    [
+     33.281084,
+     44.406662
+    ],
+    [
+     33.28833,
+     44.42297
+    ],
+    [
+     33.292133,
+     44.436703
+    ],
+    [
+     33.292133,
+     44.445372
+    ],
+    [
+     33.295577,
+     44.450693
+    ],
+    [
+     33.304257,
+     44.431553
+    ],
+    [
+     33.314729,
+     44.426489
+    ],
+    [
+     33.311215,
+     44.423571
+    ],
+    [
+     33.310282,
+     44.419022
+    ],
+    [
+     33.299953,
+     44.41782
+    ],
+    [
+     33.296509,
+     44.411812
+    ],
+    [
+     33.295171,
+     44.399651
+    ]
+   ]
+  },
+  "yarmouk": {
+   "nameKr": "야르무크",
+   "nameEn": "AL-YARMOUK",
+   "centroid": [
+    33.295233,
+    44.335369
+   ],
+   "coords": [
+    [
+     33.306978,
+     44.323463
+    ],
+    [
+     33.290694,
+     44.323034
+    ],
+    [
+     33.288756,
+     44.333334
+    ],
+    [
+     33.285241,
+     44.342003
+    ],
+    [
+     33.2856,
+     44.345865
+    ],
+    [
+     33.302387,
+     44.356422
+    ],
+    [
+     33.306978,
+     44.323463
+    ]
+   ]
+  },
+  "kadhimiya": {
+   "nameKr": "카지미야",
+   "nameEn": "AL-KADHIMIYA",
+   "centroid": [
+    33.384361,
+    44.340557
+   ],
+   "coords": [
+    [
+     33.387913,
+     44.322018
+    ],
+    [
+     33.366052,
+     44.345278
+    ],
+    [
+     33.366698,
+     44.346308
+    ],
+    [
+     33.366124,
+     44.347853
+    ],
+    [
+     33.381033,
+     44.360555
+    ],
+    [
+     33.38519,
+     44.360727
+    ],
+    [
+     33.388415,
+     44.35841
+    ],
+    [
+     33.390708,
+     44.354118
+    ],
+    [
+     33.39164,
+     44.350084
+    ],
+    [
+     33.389991,
+     44.345278
+    ],
+    [
+     33.387053,
+     44.339699
+    ],
+    [
+     33.385477,
+     44.334892
+    ],
+    [
+     33.385405,
+     44.332489
+    ],
+    [
+     33.387125,
+     44.330772
+    ],
+    [
+     33.39121,
+     44.329227
+    ],
+    [
+     33.390995,
+     44.325279
+    ],
+    [
+     33.389561,
+     44.325022
+    ],
+    [
+     33.387913,
+     44.322018
+    ]
+   ]
+  },
+  "zayouna": {
+   "nameKr": "자야우나",
+   "nameEn": "ZAYOUNA",
+   "centroid": [
+    33.325838,
+    44.457855
+   ],
+   "coords": [
+    [
+     33.340396,
+     44.455409
+    ],
+    [
+     33.321464,
+     44.433951
+    ],
+    [
+     33.309055,
+     44.458842
+    ],
+    [
+     33.318451,
+     44.469056
+    ],
+    [
+     33.325265,
+     44.474463
+    ],
+    [
+     33.340396,
+     44.455409
+    ]
+   ]
+  },
+  "newbaghdad": {
+   "nameKr": "뉴바그다드",
+   "nameEn": "NEW BAGHDAD",
+   "centroid": [
+    33.305935,
+    44.480956
+   ],
+   "coords": [
+    [
+     33.318886,
+     44.482774
+    ],
+    [
+     33.311068,
+     44.477195
+    ],
+    [
+     33.309633,
+     44.474019
+    ],
+    [
+     33.30827,
+     44.470671
+    ],
+    [
+     33.305114,
+     44.46947
+    ],
+    [
+     33.302747,
+     44.46741
+    ],
+    [
+     33.301025,
+     44.470328
+    ],
+    [
+     33.294497,
+     44.489897
+    ],
+    [
+     33.29586,
+     44.497622
+    ],
+    [
+     33.299303,
+     44.508351
+    ],
+    [
+     33.318886,
+     44.482774
+    ]
+   ]
+  },
+  "amiriya": {
+   "nameKr": "알아미리야",
+   "nameEn": "AL-AMIRIYA",
+   "centroid": [
+    33.299216,
+    44.286448
+   ],
+   "coords": [
+    [
+     33.310259,
+     44.302521
+    ],
+    [
+     33.306098,
+     44.286986
+    ],
+    [
+     33.306959,
+     44.276901
+    ],
+    [
+     33.304556,
+     44.275742
+    ],
+    [
+     33.303624,
+     44.275742
+    ],
+    [
+     33.302978,
+     44.276343
+    ],
+    [
+     33.301866,
+     44.274497
+    ],
+    [
+     33.299642,
+     44.276858
+    ],
+    [
+     33.297562,
+     44.276514
+    ],
+    [
+     33.294154,
+     44.276386
+    ],
+    [
+     33.28845,
+     44.277888
+    ],
+    [
+     33.282638,
+     44.281922
+    ],
+    [
+     33.288235,
+     44.294367
+    ],
+    [
+     33.290316,
+     44.302006
+    ],
+    [
+     33.291535,
+     44.309302
+    ],
+    [
+     33.307533,
+     44.303122
+    ],
+    [
+     33.310259,
+     44.302521
+    ]
+   ]
+  },
+  "saydiya": {
+   "nameKr": "사이디야",
+   "nameEn": "AL-SAYDIYA",
+   "centroid": [
+    33.256041,
+    44.355001
+   ],
+   "coords": [
+    [
+     33.267302,
+     44.359941
+    ],
+    [
+     33.262421,
+     44.34432
+    ],
+    [
+     33.258546,
+     44.341573
+    ],
+    [
+     33.251799,
+     44.345865
+    ],
+    [
+     33.235289,
+     44.34535
+    ],
+    [
+     33.237586,
+     44.372473
+    ],
+    [
+     33.255818,
+     44.366121
+    ],
+    [
+     33.268306,
+     44.359426
+    ],
+    [
+     33.267302,
+     44.359941
+    ]
+   ]
+  },
+  "jihad": {
+   "nameKr": "알지하드",
+   "nameEn": "HAYY AL-JIHAD",
+   "centroid": [
+    33.271327,
+    44.298972
+   ],
+   "coords": [
+    [
+     33.289738,
+     44.306366
+    ],
+    [
+     33.287299,
+     44.29538
+    ],
+    [
+     33.282638,
+     44.281922
+    ],
+    [
+     33.273378,
+     44.281647
+    ],
+    [
+     33.26936,
+     44.279759
+    ],
+    [
+     33.263619,
+     44.2789
+    ],
+    [
+     33.255293,
+     44.283364
+    ],
+    [
+     33.25759,
+     44.28611
+    ],
+    [
+     33.258595,
+     44.290573
+    ],
+    [
+     33.261035,
+     44.298127
+    ],
+    [
+     33.262614,
+     44.299843
+    ],
+    [
+     33.263188,
+     44.302933
+    ],
+    [
+     33.264336,
+     44.310143
+    ],
+    [
+     33.264336,
+     44.319584
+    ],
+    [
+     33.264767,
+     44.322331
+    ],
+    [
+     33.275101,
+     44.317696
+    ],
+    [
+     33.284429,
+     44.310143
+    ],
+    [
+     33.28816,
+     44.309284
+    ],
+    [
+     33.289738,
+     44.306366
+    ]
+   ]
+  },
+  "sadrcity": {
+   "nameKr": "사드르시티",
+   "nameEn": "SADR CITY",
+   "centroid": [
+    33.389194,
+    44.468995
+   ],
+   "coords": [
+    [
+     33.418059,
+     44.456224
+    ],
+    [
+     33.389111,
+     44.422235
+    ],
+    [
+     33.356999,
+     44.463434
+    ],
+    [
+     33.359867,
+     44.46721
+    ],
+    [
+     33.367609,
+     44.471673
+    ],
+    [
+     33.374777,
+     44.474763
+    ],
+    [
+     33.396277,
+     44.508409
+    ],
+    [
+     33.409748,
+     44.48987
+    ],
+    [
+     33.401436,
+     44.479913
+    ],
+    [
+     33.418059,
+     44.456224
+    ]
+   ]
+  },
+  "bismayah": {
+   "nameKr": "비스마야 신도시",
+   "nameEn": "BISMAYAH NEW CITY",
+   "centroid": [
+    33.195289,
+    44.619737
+   ],
+   "coords": [
+    [
+     33.198195,
+     44.596782
+    ],
+    [
+     33.187277,
+     44.598413
+    ],
+    [
+     33.172192,
+     44.625278
+    ],
+    [
+     33.180381,
+     44.647337
+    ],
+    [
+     33.196687,
+     44.647422
+    ],
+    [
+     33.205592,
+     44.638668
+    ],
+    [
+     33.211337,
+     44.621244
+    ],
+    [
+     33.207747,
+     44.605709
+    ],
+    [
+     33.198195,
+     44.596782
+    ]
+   ]
+  }
+ },
+ "complexes": {
+  "mansour_city": {
+   "nameKr": "만수르 시티",
+   "nameEn": "MANSOUR CITY",
+   "nameAr": "المنصور ستي",
+   "district": "카르크 · 만수르",
+   "units": null,
+   "unitsLabel": "세대수 공개 확인 안 됨",
+   "buildings": "복수 주거 타워",
+   "centroid": [
+    33.334381,
+    44.355395
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "단지 기본정보 · Riadi",
+     "url": "https://riadi.iq/en/al-mansour-city-towers-complex/"
+    },
+    {
+     "label": "위치 · OpenStreetMap",
+     "url": "https://mapcarta.com/W1434588091"
+    }
+   ]
+  },
+  "iraq_gate": {
+   "nameKr": "이라크 게이트",
+   "nameEn": "IRAQ GATE",
+   "nameAr": "بوابة العراق",
+   "district": "카르크 · 만수르",
+   "units": 4750,
+   "unitsLabel": "4,750세대(계획)",
+   "buildings": "49개동",
+   "centroid": [
+    33.321294,
+    44.371762
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "계획 세대수 · 2025 연구 PDF",
+     "url": "https://jjce.just.edu.jo/Download.ashx?f=AogHw1U60EFM43aJXljIgZprb9RM4EZaecxnPRfhoUg%3D"
+    },
+    {
+     "label": "위치 · Waze",
+     "url": "https://www.waze.com/live-map/directions/iq/baghdad-governorate/baghdad/iraq-gate-apartment-complex?to=place.ChIJZSiOrhZ_VxURX9LTqi9eT3M"
+    }
+   ]
+  },
+  "palm_towers": {
+   "nameKr": "팜 타워스",
+   "nameEn": "PALM TOWERS",
+   "nameAr": "أبراج النخلة",
+   "district": "카르크 · 만수르-알바이지야",
+   "units": null,
+   "unitsLabel": "세대수 미공개",
+   "buildings": "20개 주거 타워",
+   "centroid": [
+    33.331846,
+    44.363864
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "단지 공식 사이트 · 20개 타워",
+     "url": "https://palmtowersiq.com/"
+    },
+    {
+     "label": "위치 좌표 · Iraqi Geological Journal",
+     "url": "https://igj-iraq.org/igj/index.php/igj/article/download/1316/1106/15297"
+    }
+   ]
+  },
+  "royal_city": {
+   "nameKr": "로열 시티",
+   "nameEn": "ROYAL CITY",
+   "nameAr": "رويال ستي",
+   "district": "카르크 · 만수르",
+   "units": null,
+   "unitsLabel": "세대수 공개 확인 안 됨",
+   "buildings": "기존동·신규 Zone 혼재",
+   "centroid": [
+    33.337161,
+    44.349058
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "프로젝트 확인 · HexaCorp",
+     "url": "https://hexagroup.net/projects-single.php?project_id=222"
+    },
+    {
+     "label": "위치 · OpenStreetMap",
+     "url": "https://mapcarta.com/W1145007792"
+    }
+   ]
+  },
+  "baghdad_marina": {
+   "nameKr": "바그다드 마리나",
+   "nameEn": "BAGHDAD MARINA",
+   "nameAr": "بغداد مارينا",
+   "district": "라시드 · 사이디야",
+   "units": 3000,
+   "unitsLabel": "3,000세대 이상",
+   "buildings": "29개동 · 19층",
+   "centroid": [
+    33.259301,
+    44.366331
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "세대수·동수 · Riadi",
+     "url": "https://riadi.iq/en/baghdad-marina-residential-complex/"
+    },
+    {
+     "label": "단지 사이트",
+     "url": "https://baghdadmarina.com/"
+    }
+   ]
+  },
+  "jawahir_dijla": {
+   "nameKr": "자와히르 디즐라",
+   "nameEn": "JAWAHIR DIJLA",
+   "nameAr": "جواهر دجلة",
+   "district": "카디미야 · 카디미야",
+   "units": 1500,
+   "unitsLabel": "1,500세대",
+   "buildings": "15개동",
+   "centroid": [
+    33.385082,
+    44.345059
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "세대수·동수 · Riadi",
+     "url": "https://riadi.iq/en/jawahir-dijla-residential-complex/"
+    },
+    {
+     "label": "설계·15개 타워 · Manhal Habbobi",
+     "url": "https://www.manhal-habbobi.co.uk/jawahir-dijlah-compound"
+    }
+   ]
+  },
+  "nasim_city": {
+   "nameKr": "나심 시티",
+   "nameEn": "NASIM CITY",
+   "nameAr": "النسيم ستي",
+   "district": "카르크 · 지하드",
+   "units": 2666,
+   "unitsLabel": "2,666세대",
+   "buildings": "43개동 · 16층",
+   "centroid": [
+    33.276254,
+    44.299203
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "세대수·동수 · Riadi",
+     "url": "https://riadi.iq/en/nasim-city-residential-complex/"
+    },
+    {
+     "label": "위치 · OpenStreetMap",
+     "url": "https://mapcarta.com/W1151201755"
+    }
+   ]
+  },
+  "al_wud": {
+   "nameKr": "알와드 주거단지",
+   "nameEn": "AL-WUD RESIDENTIAL COMPLEX",
+   "nameAr": "مجمع الود السكني",
+   "district": "만수르 · 아미리야",
+   "units": null,
+   "unitsLabel": "세대수 공개 확인 안 됨",
+   "buildings": "주거동",
+   "centroid": [
+    33.313423,
+    44.222265
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "위치·단지명 · 공개 매물 표기",
+     "url": "https://raqi.app/ar/posts/10539867-%D9%85%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D9%88%D8%AF-%D9%A1%D9%A8%D9%A0%D9%85-%D9%85%D8%A4%D8%AC%D8%B1%D8%A9"
+    }
+   ]
+  },
+  "bismayah_complex": {
+   "nameKr": "비스마야 신도시",
+   "nameEn": "BISMAYAH NEW CITY",
+   "nameAr": "مدينة بسماية",
+   "district": "비스마야",
+   "units": 100080,
+   "unitsLabel": "100,080세대(계획)",
+   "buildings": "834개 주거동(계획)",
+   "centroid": [
+    33.192584,
+    44.604706
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "사업 규모 · Hanwha 공식",
+     "url": "https://www.hanwha.com/newsroom/media-library/media-assets/bismayah-new-city-near-baghdad.do"
+    },
+    {
+     "label": "위치 · OpenStreetMap",
+     "url": "https://mapcarta.com/N10916647741"
+    }
+   ],
+   "officialUsd": 750,
+   "officialIqd": 990000
+  },
+  "dar_alsalam": {
+   "nameKr": "다르 알살람",
+   "nameEn": "DAR AL SALAM",
+   "nameAr": "مجمع دار السلام السكني",
+   "district": "카르크 · 만수르",
+   "units": 1346,
+   "unitsLabel": "1,346세대(1단계)",
+   "buildings": "134㎡ 1,096세대 · 205㎡ 250세대",
+   "centroid": [
+    33.336312,
+    44.357106
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "1단계 준공·세대수 · Baghdad Today",
+     "url": "https://baghdadtoday.news/250427-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D9%8A%D9%88%D8%B2%D8%B9-%D8%A7%D9%84%D9%88%D8%AC%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D9%88%D9%84%D9%89-%D9%85%D9%86-%D8%A7%D9%84%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%AC%D9%85%D8%B9-%D8%AF%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D9%8A.html"
+    },
+    {
+     "label": "최근 공개 매물 표기 · Raqi",
+     "url": "https://www.raqi.app/ar/posts/10318933-%D8%B4%D9%82%D8%A9-%D8%B7%D8%A7%D8%A8%D9%82-%D9%A9-%D8%A3%D9%82%D8%B3%D8%A7%D8%B7-%D9%84%D8%AD%D8%AF-%D8%B4%D9%87%D8%B1-%D9%A8"
+    }
+   ]
+  },
+  "millennium": {
+   "nameKr": "밀레니엄 주거단지",
+   "nameEn": "MILLENNIUM",
+   "nameAr": "مجمع ملينيوم السكني",
+   "district": "만수르 · 아미리야",
+   "units": null,
+   "unitsLabel": "세대수 공개 확인 안 됨",
+   "buildings": "복수 주거동",
+   "centroid": [
+    33.315031,
+    44.255361
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "154m² 공개 매물 · Raqi",
+     "url": "https://raqi.app/ar/posts/10354029-%D9%84%D9%84%D8%A8%D9%8A%D8%B9-%D8%B4%D9%82%D8%A9-%D9%81%D9%8A-%D9%85%D8%AC%D9%85%D8%B9-%D9%85%D9%84%D9%8A%D9%86%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%AD%D8%A9-154-%D9%852-%D8%A7%D9%84%D8%A8%D8%B1%D8%AC-%D8%A7%D9%84%D8%A3%D9%88%D9%84-%D8%B9%D8%AF%D8%AF-%D8%BA"
+    },
+    {
+     "label": "개발사 단지 소개 · Ramlah",
+     "url": "https://play.google.com/store/apps/details?hl=ar&id=com.lamassu.ramlah"
+    }
+   ]
+  },
+  "yarmouk_compound": {
+   "nameKr": "알야르무크 컴파운드",
+   "nameEn": "AL-YARMOUK COMPOUND",
+   "nameAr": "مجمع اليرموك السكني",
+   "district": "카르크 · 야르무크",
+   "units": null,
+   "unitsLabel": "세대수 공개 확인 안 됨",
+   "buildings": "수직형 아파트 단지",
+   "centroid": [
+    33.299778,
+    44.346665
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "단지 공식 사이트",
+     "url": "https://ycompound.com/"
+    },
+    {
+     "label": "위치·최근 안내 · Yarmouk Compound",
+     "url": "https://www.findglocal.com/IQ/Baghdad/108542478670714/Yarmouk-Compound--%D9%85%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D9%8A%D8%B1%D9%85%D9%88%D9%83-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D9%8A"
+    }
+   ]
+  },
+  "yamama_city": {
+   "nameKr": "야마마 시티",
+   "nameEn": "YAMAMA CITY",
+   "nameAr": "مدينة اليمامة السكنية",
+   "district": "카르크 · 미확인",
+   "units": null,
+   "unitsLabel": "세대수 공개 확인 안 됨",
+   "buildings": "주거단지",
+   "centroid": [
+    33.333962,
+    44.302692
+   ],
+   "location_locked": true,
+   "infoSources": []
+  },
+  "al_zahraa": {
+   "nameKr": "알 자흐라 주거단지",
+   "nameEn": "AL ZAHRAA RESIDENTIAL COMPLEX",
+   "nameAr": "مجمع الزهراء السكني",
+   "district": "나인 니산 · 자파라니야",
+   "units": null,
+   "unitsLabel": "세대수 공개 확인 안 됨",
+   "buildings": "공개 안내 기준",
+   "centroid": [
+    33.272274,
+    44.474394
+   ],
+   "location_locked": true,
+   "infoSources": [
+    {
+     "label": "개발사 공식 홈페이지 · 시작가 1,350,000 IQD/m²",
+     "url": "https://alzahraacomplex.com/"
+    }
+   ]
+  }
+ },
+ "nationalGovernorates": [
+  {
+   "key": "muthanna",
+   "nameKr": "무탄나",
+   "nameAr": "المثنى",
+   "city": "사마와",
+   "usd": 507,
+   "count": 170,
+   "change": -4.52,
+   "population": 1043087,
+   "avgHouseholdSize": 6.68,
+   "housingPer1000": 155,
+   "coords": [
+    31.3182,
+    45.2805
+   ]
+  },
+  {
+   "key": "duhok",
+   "nameKr": "두호크",
+   "nameAr": "دهوك",
+   "city": "두호크",
+   "usd": 667,
+   "count": 2,
+   "change": 0,
+   "population": 1599871,
+   "avgHouseholdSize": 6.06,
+   "housingPer1000": 171,
+   "coords": [
+    36.8663,
+    42.9978
+   ]
+  },
+  {
+   "key": "basra",
+   "nameKr": "바스라",
+   "nameAr": "بصرة",
+   "city": "바스라",
+   "usd": 1201,
+   "count": 280,
+   "change": -20.53,
+   "population": 3664168,
+   "avgHouseholdSize": 6.2,
+   "housingPer1000": 167,
+   "coords": [
+    30.5085,
+    47.7804
+   ]
+  },
+  {
+   "key": "karbala",
+   "nameKr": "카르발라",
+   "nameAr": "كربلاء",
+   "city": "카르발라",
+   "usd": 1131,
+   "count": 122,
+   "change": -20.38,
+   "population": 1754065,
+   "avgHouseholdSize": 5.71,
+   "housingPer1000": 181,
+   "coords": [
+    32.616,
+    44.0249
+   ]
+  },
+  {
+   "key": "diwaniyah",
+   "nameKr": "디와니야",
+   "nameAr": "الديوانية",
+   "city": "디와니야",
+   "usd": 500,
+   "count": 145,
+   "change": -13.84,
+   "population": 1477310,
+   "avgHouseholdSize": 6.19,
+   "housingPer1000": 167,
+   "coords": [
+    31.9929,
+    44.9255
+   ]
+  },
+  {
+   "key": "erbil",
+   "nameKr": "에르빌",
+   "nameAr": "اربيل",
+   "city": "에르빌",
+   "usd": 795,
+   "count": 1308,
+   "change": -1.18,
+   "population": 2517534,
+   "avgHouseholdSize": 4.67,
+   "housingPer1000": 222,
+   "coords": [
+    36.1911,
+    44.0092
+   ]
+  },
+  {
+   "key": "babel",
+   "nameKr": "바빌",
+   "nameAr": "بابل",
+   "city": "힐라",
+   "usd": 638,
+   "count": 70,
+   "change": -15.67,
+   "population": 2482324,
+   "avgHouseholdSize": 5.95,
+   "housingPer1000": 174,
+   "coords": [
+    32.4637,
+    44.42
+   ]
+  },
+  {
+   "key": "wasit",
+   "nameKr": "와시트",
+   "nameAr": "واسط",
+   "city": "쿠트",
+   "usd": 550,
+   "count": 81,
+   "change": 3.01,
+   "population": 1643406,
+   "avgHouseholdSize": 6.22,
+   "housingPer1000": 166,
+   "coords": [
+    32.5128,
+    45.8182
+   ]
+  },
+  {
+   "key": "nineveh",
+   "nameKr": "니나와",
+   "nameAr": "نينوى",
+   "city": "모술",
+   "usd": 931,
+   "count": 411,
+   "change": 5.22,
+   "population": 4261980,
+   "avgHouseholdSize": 6.46,
+   "housingPer1000": 160,
+   "coords": [
+    36.335,
+    43.1189
+   ]
+  },
+  {
+   "key": "diyala",
+   "nameKr": "디얄라",
+   "nameAr": "ديالى",
+   "city": "바쿠바",
+   "usd": 380,
+   "count": 57,
+   "change": -7.64,
+   "population": 1934504,
+   "avgHouseholdSize": 5.83,
+   "housingPer1000": 178,
+   "coords": [
+    33.7481,
+    44.633
+   ]
+  },
+  {
+   "key": "salahaddin",
+   "nameKr": "살라흐 앗 딘",
+   "nameAr": "صلاح الدين",
+   "city": "티크리트",
+   "usd": 513,
+   "count": 242,
+   "change": -4.68,
+   "population": 1774542,
+   "avgHouseholdSize": 6.43,
+   "housingPer1000": 161,
+   "coords": [
+    34.597,
+    43.676
+   ]
+  },
+  {
+   "key": "sulaymaniyah",
+   "nameKr": "술라이마니야",
+   "nameAr": "السليمانية",
+   "city": "술라이마니야",
+   "usd": 742,
+   "count": 33,
+   "change": -12.37,
+   "population": 2401724,
+   "avgHouseholdSize": 4.25,
+   "housingPer1000": 244,
+   "coords": [
+    35.5613,
+    45.4306
+   ]
+  },
+  {
+   "key": "anbar",
+   "nameKr": "안바르",
+   "nameAr": "الانبار",
+   "city": "라마디",
+   "usd": 600,
+   "count": 587,
+   "change": -11.63,
+   "population": 2004418,
+   "avgHouseholdSize": 6.75,
+   "housingPer1000": 153,
+   "coords": [
+    33.425,
+    43.299
+   ]
+  },
+  {
+   "key": "kirkuk",
+   "nameKr": "키르쿠크",
+   "nameAr": "كركوك",
+   "city": "키르쿠크",
+   "usd": 585,
+   "count": 239,
+   "change": -7.74,
+   "population": 2034627,
+   "avgHouseholdSize": 5.15,
+   "housingPer1000": 201,
+   "coords": [
+    35.4681,
+    44.3922
+   ]
+  },
+  {
+   "key": "dhi_qar",
+   "nameKr": "디카르",
+   "nameAr": "ذي قار",
+   "city": "나시리야",
+   "usd": 874,
+   "count": 195,
+   "change": -7.72,
+   "population": 2499468,
+   "avgHouseholdSize": 6.59,
+   "housingPer1000": 157,
+   "coords": [
+    31.0439,
+    46.2573
+   ]
+  },
+  {
+   "key": "najaf",
+   "nameKr": "나자프",
+   "nameAr": "النجف",
+   "city": "나자프",
+   "usd": 1003,
+   "count": 115,
+   "change": 6.4,
+   "population": 1950833,
+   "avgHouseholdSize": 5.68,
+   "housingPer1000": 182,
+   "coords": [
+    31.9996,
+    44.3267
+   ]
+  },
+  {
+   "key": "maysan",
+   "nameKr": "마이산",
+   "nameAr": "ميسان",
+   "city": "아마라",
+   "usd": 609,
+   "count": 45,
+   "change": 0,
+   "population": 1294503,
+   "avgHouseholdSize": 6.58,
+   "housingPer1000": 157,
+   "coords": [
+    31.8356,
+    47.1448
+   ]
+  },
+  {
+   "key": "baghdad",
+   "nameKr": "바그다드",
+   "nameAr": "بغداد",
+   "city": "바그다드",
+   "usd": 1820,
+   "count": 389,
+   "change": -29.7,
+   "population": 9780429,
+   "avgHouseholdSize": 5.54,
+   "housingPer1000": 187,
+   "coords": [
+    33.3152,
+    44.3661
+   ]
+  }
+ ]
+}

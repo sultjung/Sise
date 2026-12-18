@@ -12,16 +12,15 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-import statistics
-import sys
 import time
-from pathlib import Path
+import re
 from typing import Any
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
-from region_stats import summarize_region, region_quarters, append_region_history
+import math
+from validation import publish, CONFIG
 from sale_terms import classify_sale_terms
 
 API_BASE = "https://v3.ibaity.com/api/client/Realestate"
@@ -29,10 +28,6 @@ PAGE_SIZE = 10
 MAX_PAGES = 500
 REQUEST_DELAY_SEC = 0.35
 TIMEOUT_SEC = 30
-CURRENT_WINDOW_DAYS = 90
-OUT_PATH = Path(__file__).resolve().parent.parent / "data" / "ibaity-latest.json"
-HISTORY_PATH = Path(__file__).resolve().parent.parent / "data" / "complex-history.json"
-
 # Confirmed financing/upfront-payment listing.  Its visible API price is only
 # the deposit, so it must stay in the raw source list but never enter price
 # statistics until the full obligation is verified.
@@ -115,13 +110,30 @@ def fetch_page(page: int) -> list[dict[str, Any]]:
     if body.get("success") is not True:
         raise RuntimeError(f"ibaity API returned success={body.get('success')!r}")
     payload = body.get("payload")
-    return payload if isinstance(payload, list) else []
+    if not isinstance(payload,list):
+        raise ValueError("Invalid listing payload")
+    return payload
+
+
+def area_conflict(text,area):
+    # Explicit area phrases only, never prices, room counts or block numbers.
+    pattern=r"(?:\barea|مساح[ةه])\s*[:/=-]?\s*(\d{2,4}(?:[.,]\d+)?)\b|(?<![\d.])(\d{2,4}(?:[.,]\d+)?)\s*(?:متر|م²|م\b|square meters?|m²|m2\b|meters?\b|m\b)"
+    for pair in re.findall(pattern,str(text or "").lower()):
+        value=float((pair[0] or pair[1]).replace(",","."))
+        if abs(value-area)>0.51:
+            return True
+    return False
 
 
 def clean_listing(item: dict[str, Any], observed_at: str) -> dict[str, Any] | None:
     if item.get("offerType") != "SELL" or item.get("status") != "APPROVED":
         return None
-    if item.get("isSold") is True or item.get("isExpired") is True:
+    if item.get("isPublished") is False:
+        return None
+    if item.get("isSold") is not False or item.get("isExpired") is not False:
+        return None
+    if any((item.get(field) or {}).get("id") != PARAMS[param] for field,param in
+           [("city","CityId"),("category","CategoryId"),("subCategory","SubCategoryId")]):
         return None
     price = item.get("price")
     area = item.get("area")
@@ -129,6 +141,8 @@ def clean_listing(item: dict[str, Any], observed_at: str) -> dict[str, Any] | No
     if not isinstance(price, (int, float)) or price <= 0:
         return None
     if not isinstance(area, (int, float)) or area <= 0:
+        return None
+    if not all(math.isfinite(v) for v in (price, area)):
         return None
     calculated = round(price / area)
     if not isinstance(per_meter, (int, float)) or per_meter <= 0:
@@ -139,12 +153,20 @@ def clean_listing(item: dict[str, Any], observed_at: str) -> dict[str, Any] | No
     subdistrict = item.get("subDistrict") or {}
     images = item.get("images") or []
     listing_id = str(item.get("id") or "")
-    complex_key = COMPLEX_KEY_BY_AR.get(complex_info.get("name")) or COMPLEX_KEY_BY_PROVIDER_NAME.get(str(complex_info.get("name") or "").strip().lower())
+    complex_key = CONFIG["complexIds"].get(complex_info.get("id")) or COMPLEX_KEY_BY_AR.get(complex_info.get("name")) or COMPLEX_KEY_BY_PROVIDER_NAME.get(str(complex_info.get("name") or "").strip().lower())
     sale_terms_status = classify_sale_terms(item.get("description"))
+    title_terms = classify_sale_terms(item.get("title"))
+    if title_terms in ("finance","review"):
+        sale_terms_status = title_terms
+    elif title_terms=="cash" and sale_terms_status in ("clear","unspecified","missing"):
+        sale_terms_status = "cash"
+    if item.get("installmentDetails") or item.get("isTotalPricePrimary") is False or item.get("payType") not in (None,"CASH"):
+        sale_terms_status="finance"
     is_excluded = listing_id in FINANCING_EXCLUDED_IDS or sale_terms_status == "finance"
     exclusion_reason = "대출·잔여 할부·선납 등 조건부 거래 확인" if is_excluded else None
     return {
         "id": listing_id,
+        "area_conflict": any(area_conflict(item.get(field),area) for field in ("title","description")),
         "observed_at": observed_at,
         "created_at": item.get("createdAt"),
         "expires_at": item.get("expiresAt"),
@@ -165,224 +187,82 @@ def clean_listing(item: dict[str, Any], observed_at: str) -> dict[str, Any] | No
         "image": images[0] if images else item.get("image"),
         "source_url": detail_url(str(item.get("id") or "")),
         "source_api_url": api_url(1),
+        "has_description": bool(str(item.get("description") or "").strip()),
         "sale_terms_status": sale_terms_status,
         "price_eligible": not is_excluded,
         "price_exclusion_reason": exclusion_reason,
     }
 
 
+def verify_detail(row):
+    """Cross-check the published detail, including payment fields and original language."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{3,64}",row["id"]):
+        return False
+    req=Request(API_BASE+"/"+row["id"],headers=HEADERS)
+    for attempt in range(3):
+        try:
+            with urlopen(req,timeout=TIMEOUT_SEC) as resp:
+                body=json.load(resp)
+            if body.get("success") is not True:
+                return False
+            return matches(row,body["payload"])
+        except (HTTPError, URLError, TimeoutError, ValueError):
+            if attempt==2: raise
+            time.sleep(2*(attempt+1))
+
+def matches(row,detail):
+    if not detail or detail.get("isPublished") is not True or detail.get("payType")!="CASH" or detail.get("isTotalPricePrimary") is not True or detail.get("installmentDetails"):
+        return False
+    other=clean_listing(detail,row["observed_at"])
+    return bool(other and not other["area_conflict"] and other["price_eligible"] and other["sale_terms_status"]=="cash" and
+                all(row[k]==other[k] for k in ("id","price_iqd","area_m2","complex_id","created_at","expires_at")))
+
+def verify_all(records):
+    for row in records:
+        if row["sale_terms_status"]=="cash" and row["price_eligible"]:
+            row["detail_checked"]=verify_detail(row)
+            time.sleep(REQUEST_DELAY_SEC)
+
 def collect() -> tuple[list[dict[str, Any]], int]:
     observed_at = dt.datetime.now(dt.timezone.utc).date().isoformat()
     records: list[dict[str, Any]] = []
-    seen_ids: set[str] = set()
+    seen_ids = {}
     pages = 0
     for page in range(1, MAX_PAGES + 1):
-        payload = fetch_page(page)
+        for attempt in range(3):
+            try:
+                payload = fetch_page(page)
+                break
+            except (HTTPError, URLError, TimeoutError, ValueError, RuntimeError):
+                if attempt == 2: raise
+                time.sleep(3 * (attempt+1))
         pages = page
         if not payload:
             break
+        before=len(records)
         for item in payload:
             record = clean_listing(item, observed_at)
-            if record and record["id"] and record["id"] not in seen_ids:
-                seen_ids.add(record["id"])
+            if record and not record["id"]:
+                raise ValueError("Missing listing ID")
+            if record and record["id"] in seen_ids:
+                if any(seen_ids[record["id"]][k]!=record[k] for k in ("price_iqd","area_m2","complex_id","sale_terms_status")):
+                    raise ValueError("Conflicting listing in pagination")
+            elif record:
+                seen_ids[record["id"]]=record
                 record["source_api_url"] = api_url(page)
                 records.append(record)
+        if len(payload)==PAGE_SIZE and before==len(records) and all(str(x.get("id")) in seen_ids for x in payload):
+            raise ValueError("Repeated page")
         if len(payload) < PAGE_SIZE:
             break
         time.sleep(REQUEST_DELAY_SEC)
+    else:
+        raise ValueError("Page limit reached")
     return records, pages
 
 
-def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
-    groups: dict[str, list[dict[str, Any]]] = {}
-    for record in records:
-        key = record.get("complex_id") or f"unmapped:{record.get('complex_name_ar') or 'unknown'}"
-        groups.setdefault(key, []).append(record)
-    cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=CURRENT_WINDOW_DAYS)
-
-    def is_current(record: dict[str, Any]) -> bool:
-        value = record.get("created_at")
-        if not value:
-            return False
-        try:
-            created = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-        except ValueError:
-            return False
-        return created >= cutoff
-
-    result: dict[str, Any] = {}
-    for key, items in sorted(groups.items()):
-        eligible_items = [x for x in items if x.get("price_eligible", True)]
-        current_items = [x for x in eligible_items if is_current(x)]
-        prices = [x["price_per_m2_iqd"] for x in current_items]
-        all_prices = [x["price_per_m2_iqd"] for x in eligible_items]
-        latest_created_at = max((x.get("created_at") for x in items if x.get("created_at")), default=None)
-        result[key] = {
-            "complex_key": next((x.get("complex_key") for x in items if x.get("complex_key")), None),
-            "complex_id": items[0].get("complex_id"),
-            "complex_name_ar": items[0].get("complex_name_ar"),
-            "district_ar": items[0].get("district_ar"),
-            "subdistricts_ar": sorted({x.get("subdistrict_ar") for x in items if x.get("subdistrict_ar")}),
-            "median_price_per_m2_iqd": round(statistics.median(prices)) if prices else None,
-            "min_price_per_m2_iqd": min(prices) if prices else None,
-            "max_price_per_m2_iqd": max(prices) if prices else None,
-            "sample_count": len(current_items),
-            "all_sample_count": len(eligible_items),
-            "all_median_price_per_m2_iqd": round(statistics.median(all_prices)) if all_prices else None,
-            "current_window_days": CURRENT_WINDOW_DAYS,
-            "latest_created_at": latest_created_at,
-            "listing_ids": [x["id"] for x in current_items],
-            "all_listing_ids": [x["id"] for x in items],
-        }
-    return result
-
-
-def listing_is_recent(created_at: Any, cutoff: dt.datetime) -> bool:
-    try:
-        parsed = dt.datetime.fromisoformat(str(created_at).replace("Z", "+00:00"))
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=dt.timezone.utc)
-        return parsed >= cutoff
-    except (TypeError, ValueError):
-        return False
-
-
-def append_monthly_history(snapshot: dict[str, Any]) -> None:
-    """Persist monthly prices and freeze observed historical registration cohorts."""
-    observed_at = snapshot["updated_at"]
-    month_key = observed_at[:7]
-    observed_date = dt.date.fromisoformat(observed_at)
-    try:
-        history = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
-        if not isinstance(history, list):
-            history = []
-    except (FileNotFoundError, json.JSONDecodeError):
-        history = []
-
-    # Keep one verified run per month; completed-period values are selected
-    # from the earliest subsequent snapshot and therefore remain stable later.
-    history = [row for row in history if not str(row.get("date", "")).startswith(month_key)]
-    cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=CURRENT_WINDOW_DAYS)
-    monthly: dict[str, Any] = {}
-    quarter_values: dict[str, dict[str, list[int]]] = {}
-    year_values: dict[str, dict[str, list[int]]] = {}
-    keys = sorted({str(row.get("complex_key")) for row in snapshot["listings"] if row.get("complex_key")})
-
-    for key in keys:
-        eligible = [
-            row for row in snapshot["listings"]
-            if row.get("complex_key") == key and row.get("price_eligible", True)
-        ]
-        recent_values = [
-            int(row.get("price_per_m2_iqd") or row.get("calculated_price_per_m2_iqd") or 0)
-            for row in eligible
-            if row.get("created_at") and listing_is_recent(row.get("created_at"), cutoff)
-        ]
-        recent_values = [value for value in recent_values if value > 0]
-        monthly[key] = {
-            "price_per_m2_iqd": round(statistics.median(recent_values)) if recent_values else None,
-            "sample_count": len(recent_values),
-        }
-
-        for row in eligible:
-            created = str(row.get("created_at") or "")[:10]
-            if len(created) != 10 or created >= observed_at:
-                continue
-            try:
-                created_date = dt.date.fromisoformat(created)
-            except ValueError:
-                continue
-            value = int(row.get("price_per_m2_iqd") or row.get("calculated_price_per_m2_iqd") or 0)
-            if value <= 0:
-                continue
-            quarter = (created_date.month - 1) // 3 + 1
-            quarter_key = f"{created_date.year}-q{quarter}"
-            next_quarter_month = quarter * 3 + 1
-            quarter_end_year = created_date.year + (1 if next_quarter_month > 12 else 0)
-            quarter_end_month = next_quarter_month - 12 if next_quarter_month > 12 else next_quarter_month
-            quarter_end = dt.date(quarter_end_year, quarter_end_month, 1)
-            if quarter_end <= observed_date:
-                quarter_values.setdefault(quarter_key, {}).setdefault(key, []).append(value)
-            if created_date.year < observed_date.year:
-                year_values.setdefault(str(created_date.year), {}).setdefault(key, []).append(value)
-
-    by_quarter = {
-        period: {
-            key: {
-                "price_per_m2_iqd": round(statistics.median(values)),
-                "sample_count": len(values),
-            }
-            for key, values in groups.items()
-        }
-        for period, groups in quarter_values.items()
-    }
-    by_year = {
-        year: {
-            key: {
-                "price_per_m2_iqd": round(statistics.median(values)),
-                "sample_count": len(values),
-            }
-            for key, values in groups.items()
-        }
-        for year, groups in year_values.items()
-    }
-
-    current_quarter_start = ((observed_date.month - 1) // 3) * 3 + 1
-    previous_quarter_month = current_quarter_start - 3
-    previous_quarter_year = observed_date.year
-    if previous_quarter_month < 1:
-        previous_quarter_month += 12
-        previous_quarter_year -= 1
-    closed_quarter = f"{previous_quarter_year}-q{((previous_quarter_month - 1) // 3) + 1}"
-    history.append({
-        "date": observed_at,
-        "status": "verified_snapshot",
-        "source": "ibaity.com 승인 활성 매매 아파트 공개 client API",
-        "method": f"현재 활성 원장에서 최근 {CURRENT_WINDOW_DAYS}일 단지별 중앙값 및 등록일 기준 과거 연·분기 코호트를 산출; 표본 수 병기",
-        "by_complex": monthly,
-        "closed_quarter": closed_quarter,
-        "by_quarter": by_quarter,
-        "by_year": by_year,
-    })
-    history.sort(key=lambda row: str(row.get("date", "")))
-    HISTORY_PATH.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-def main() -> int:
-    observed_at = dt.datetime.now(dt.timezone.utc).date().isoformat()
-    try:
-        records, pages = collect()
-    except (HTTPError, URLError, TimeoutError, ValueError, RuntimeError) as exc:
-        print(f"[ERROR] ibaity collection failed: {exc}", file=sys.stderr)
-        return 2
-    if not records:
-        print("[ERROR] no valid ibaity listings returned; existing snapshot preserved", file=sys.stderr)
-        return 2
-    described = sum(row["sale_terms_status"] != "missing" for row in records)
-    if described < len(records) * 0.75:
-        print(f"[ERROR] Ibaity descriptions missing for {len(records)-described} of {len(records)} listings; previous snapshot preserved", file=sys.stderr)
-        return 2
-    output = {
-        "schema_version": "1.0",
-        "updated_at": observed_at,
-        "source": "ibaity.com public client API",
-        "api": API_BASE,
-        "query": PARAMS,
-        "pages_collected": pages,
-        "listing_count": len(records),
-        "method": f"APPROVED, active SELL apartments; exclude confirmed financing or installment terms; include unspecified and missing payment terms; recent {CURRENT_WINDOW_DAYS} days",
-        "sale_terms_counts": {status: sum(row["sale_terms_status"] == status for row in records) for status in ("cash", "finance", "unspecified", "missing")},
-        "by_complex": summarize(records),
-        "by_region": summarize_region([row for row in records if listing_is_recent(row.get("created_at"), dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=CURRENT_WINDOW_DAYS))]),
-        "by_region_quarter": region_quarters(records, observed_at),
-        "listings": records,
-    }
-    OUT_PATH.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
-    append_monthly_history(output)
-    append_region_history(output)
-    print(f"[OK] {len(records)} valid listings from {pages} pages → {OUT_PATH}")
-    print(f"[OK] Monthly complex and regional history appended for {observed_at}")
-    return 0
-
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    rows, pages = collect()
+    verify_all(rows)
+    publish(rows, dt.datetime.now(dt.timezone.utc), pages)

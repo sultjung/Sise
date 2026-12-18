@@ -1,36 +1,28 @@
-"""Conservative sale-term classification for Ibaity public listing descriptions.
-
-Descriptions are classified independently of eligibility. Explicit financing
-language takes precedence; listings without stated payment terms can be used
-as asking-price samples, while known financing cases are excluded by ID.
-The description itself is not stored in the published snapshot.
-"""
-from __future__ import annotations
-
+"""Explicit payment language only. A missing condition never proves cash."""
 import re
 import unicodedata
 
-FINANCING = re.compile(
-    r"قرض|قروض|قسط|اقساط|أقساط|دفعة|دفعه|دفعات|مقدم|متبقي|متبقى|باقي|"
-    r"واصل|مصرف|بنك|كفيل|تبديل|تنازل|تسديد|تمويل|شهري|"
-    r"loan|installments?|mortgage|down[ -]?payment|deposit|remaining|"
-    r"monthly[ -]?payment|bank[ -]?finance|guarantor|sponsor|"
-    r"balance[ -]?(?:due|remaining)|credit[ -]?sale",
-    re.IGNORECASE,
-)
-CASH = re.compile(
-    r"نقد(?:ا|اً|ي|يه|ية)?|كاش|مسدد[ة]? بالكامل|خالي[ة]? من (?:الأقساط|الاقساط)|"
-    r"cash|fully[ -]?paid|paid[ -]?in[ -]?full",
-    re.IGNORECASE,
-)
+CLEAR = re.compile(
+    r"(?:خال[يى]ه?|خالية|خالي|معفيه?) من (?:ال)?(?:اقساط|قروض|ديون)|"
+    r"(?:بدون|بلا|لا يوجد|لا توجد|ليس عليها|لايوجد|لاتوجد) (?:اي )?(?:ال)?(?:قروض|قرض|اقساط|قسط|ديون|متبقي)|"
+    r"(?:no|without) (?:outstanding |remaining )?(?:loans?|mortgages?|installments?|debt)\b")
+FINANCE = re.compile(
+    r"قرض|قروض|اقساط|قسط|تقسيط|دفع[هة]|دفعات|مقدم|متبق|باقي|واصل|مصرف|بنك|كفيل|تبديل|تنازل|تسديد|تمويل|شهري|رهن|عربون|"
+    r"payment options|half in cash|in advance|loan|instal+ments?|mortgage|down[ -]?payment|deposit|remaining|monthly|bank|guarantor|sponsor|assignment|balance due|credit sale")
+CASH = re.compile(r"نقد(?:ا|ي|يه|ية)?\b|كا+ش|مدفوع[هة]? الثمن|مسدد[ةه]? بالكامل|مدفوع[ةه]? بالكامل|\bcash\b|fully[ -]?paid|paid[ -]?in[ -]?full")
+NEGATIVE = re.compile(r"(?:غير|ليس|بدون|مو|لا|not|no|un)\s*(?:مسدد|مدفوع|نقد|كا+ش|cash|paid|fully)")
 
-
-def classify_sale_terms(description: object) -> str:
-    text = unicodedata.normalize("NFKC", str(description or "")).strip()
+def classify_sale_terms(description):
+    text = unicodedata.normalize("NFKC", str(description or "")).lower()
+    text = re.sub("[ً-ٟـ]", "", text).translate(str.maketrans("أإآى", "اااي"))
+    text = " ".join(text.split())
     if not text:
         return "missing"
-    if FINANCING.search(text):
+    if NEGATIVE.search(text):
+        return "review"
+    rest = CLEAR.sub(" ", text)
+    if FINANCE.search(rest):
         return "finance"
-    if CASH.search(text):
+    if CASH.search(rest):
         return "cash"
-    return "unspecified"
+    return "clear" if text != rest else "unspecified"

@@ -1,0 +1,25 @@
+{
+  "fx": 1320,
+  "windows": [
+    30,
+    90,
+    180
+  ],
+  "minimumRank": 5,
+  "complexIds": {
+    "0EDJB4": "iraq_gate",
+    "266EF6": "mansour_city",
+    "75340H": "palm_towers",
+    "81J571": "iraq_gate",
+    "8E4F71": "nasim_city",
+    "8H2C71": "dar_alsalam",
+    "BF1EH0": "jawahir_dijla",
+    "BF4JH0": "baghdad_marina",
+    "CA8FD4": "millennium",
+    "GHAF6H": "yarmouk_compound",
+    "I8GICF": "al_wud",
+    "IE4HCF": "royal_city",
+    "IHFGCF": "bismayah_complex"
+  },
+  "nationalDate": "2026-09-15"
+}

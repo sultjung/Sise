@@ -1,67 +1,29 @@
-# Baghdad & Bismayah Realty Watch
+# Baghdad Realty
 
-바그다드·비스마야 부동산 시세를 지역별/단지별로 비교해서 보여주는 대시보드 + 자동 시세 수집 파이프라인입니다.
+[바그다드 부동산 시세](https://sultjung.github.io/Sise/)는 Ibaity의 바그다드 아파트 매매 호가를 비교합니다. 실거래와 현금 완납 사실은 따로 확인해야 합니다.
 
-## 구성
+## 운영
 
-```
-index.html                        ← 대시보드 (GitHub Pages로 바로 배포 가능)
-design/map-preview.html           ← 지도 컴포넌트만 따로 뗀 개발/검토용 파일
-scripts/scrape_ibaity.py                  ← ibaity 승인·활성 아파트 매매 매물 전체 수집 및 월간 이력 누적
-.github/workflows/ibaity-price-update.yml ← 매월 1일(KST) 자동 실행 + 수동 실행 버튼
-data/history.json                         ← 날짜별·지역별 원시 수집 이력
-data/latest.json                          ← 표본 3건 이상인 최신 지역 중앙값
-data/ibaity-latest.json                   ← ibaity 전체 페이지에서 수집한 최신 아파트 매물·단지별 중앙값
-```
+- 매주 월요일 09시 30분 한국 시각에 GitHub Actions가 수집을 시도합니다. 수동 실행과 수집 코드 변경 시에도 같은 검사를 거칩니다.
+- 공개 목록 전체에서 판매 상태를 재확인하고, 기본 집계 후보는 매물 상세 API와 대조합니다. 새 ID와 변경된 버전만 저장하고 매주 관측한 ID의 버전을 기록합니다. 미노출 매물은 최신 표본에서 빠지지만 이력은 유지합니다.
+- 원문 조회 실패나 페이지 이상, 수집량 급감, 검증 통과율 저하 시 변경을 반영하지 않습니다. 마지막 정상 자료의 날짜를 사이트에 표시합니다. 예약 실행 후 Pages 갱신이 늦으면 기존 이력과 일치하는 main의 최신 장부도 확인합니다.
+- 배포는 main 루트의 정적 페이지입니다. 별도 빌드나 API 키는 필요 없습니다. 지도는 Leaflet과 OpenStreetMap, 엑셀은 xlsx-js-style을 사용합니다.
+- 뉴스는 data/news.json의 원문 확인 기사와 bismayah2026의 이라크 뉴스 중 지명·부동산 주제·요약 버전을 통과한 기사를 표시합니다. 자동 번역은 별도 표기합니다. 뉴스는 가격 산정에 쓰지 않습니다.
 
-## 대시보드 (`index.html`)
+## 검증
 
-- 비스마야 세대별(100/120/140㎡) 시세 — 알라피다인 은행 공식 발표가 기준(검증됨)
-- 바그다드 지역 비교 — 실제 트레이싱한 경계 좌표 기반 지도(Leaflet) + 리스트
-- 공개 매물이 2건 이상이면 중앙값으로 표시하고, 1건만 확보된 지역은 ‘단일 매물’ 배지로 표본 한계를 함께 표시
-- 지도 마우스 휠 확대/축소, 리스트 ↔ 지도 클릭 연동
-- 기본 통화 USD, IQD 전환 가능
+저장소 루트에서 아래 명령으로 실행합니다.
 
-**GitHub Pages로 배포하려면**: 저장소 Settings → Pages → Source를 "Deploy from a branch",
-Branch를 `main` / `(root)`로 설정하면 `index.html`이 바로 사이트로 열립니다.
-
-## 시세 자동 수집 (`scripts/`, `.github/workflows/`)
-
-- `scripts/scrape_ibaity.py`는 ibaity 공개 client API의 `PageNumber=1`부터 마지막 페이지까지 바그다드 아파트 매매 매물을 수집합니다.
-- 승인된 현행 매물만 남기고, 가격·면적이 없는 매물과 판매 완료·만료 매물을 제외합니다. 개인정보(중개인 이름·전화번호)는 저장하지 않습니다.
-- `data/ibaity-latest.json`에는 개별 매물 원장과 단지별 ㎡당 호가 중앙값을 저장합니다. 가격은 실거래가가 아닌 등록 호가입니다.
-- `.github/workflows/ibaity-price-update.yml`가 매월 1일(KST) 실행되며, Actions에서 수동 실행도 가능합니다.
-
-- ibaity 공개 client API에서 승인된 활성 아파트 매매 매물을 페이지 끝까지 수집
-- 월 1회 매물 원장(`data/ibaity-latest.json`)과 단지별 월간 기준값(`data/complex-history.json`)을 같은 실행에서 갱신
-- 화면 상단의 갱신일, 단지별 현재 시세·지역 요약·매물 링크·분기 그래프가 같은 ibaity 원장을 사용
-- 중복 매물 ID와 확인된 선수금·분할납부·잔금승계 조건 매물은 대표 가격 산정에서 제외
-- aiqarat 기반 월말 workflow는 중단했습니다. 기존 스크립트와 과거 지역 데이터는 보존합니다.
-
-## 데이터 파이프라인 세부사항
-
-### 동작 방식
-1. ibaity의 바그다드 승인 매매 아파트 API를 10건 단위로 마지막 페이지까지 조회
-2. 판매·만료 상태, 가격, 면적, 중복 ID를 점검하고 가격 적격성을 표시
-3. 매물별 링크와 단지 정보를 원장에 저장
-4. 최근 90일 단지별 중앙값 및 월간 검증 스냅샷을 생성
-5. 같은 실행에서 최신 날짜와 단지 이력을 함께 커밋
-
-### 로컬 테스트
-```bash
-python scripts/scrape_ibaity.py
+```sh
+python3 -m unittest discover -s tests
+node tests/pricing.cjs
+python3 -m http.server 8000
 ```
 
-### GitHub Actions 활성화
-저장소 Settings → Actions → General → "Read and write permissions" 켜기
-(자동 커밋/푸시에 필요합니다). 월간 업데이트는 `Monthly Ibaity apartment-price update` workflow 하나만 사용합니다.
+브라우저에서 http://localhost:8000 을 열어 기간, 통화, 지역, 그래프, 엑셀을 확인합니다. scripts/scrape_ibaity.py는 실제 장부를 변경하므로 테스트에서는 임시 폴더를 사용합니다.
 
-### 데이터 성격 관련 주의사항
-- 모든 가격은 **매물 등록 호가(asking price)**이며, 실제 계약 체결가(실거래가)가
-  아닙니다. 이라크에는 한국 국토부 실거래가 시스템 같은 공식 데이터베이스가 없습니다.
-- 표본수(`sample_count`)가 적은 날은 평균이 튈 수 있으니, 대시보드에 표시할 때
-  표본수도 같이 보여주는 걸 권장합니다.
-- ibaity API 요청 간 대기시간을 임의로 줄이지 않습니다.
+## 파일 구성
 
-## 다음 단계 제안
-- 기존 Raqi 자료는 출처와 관측일이 확인되는 기존 기간에만 보존하며 ibaity 월간 스냅샷과 구분
+- scripts/scrape_ibaity.py는 수집과 상세 원문 대조, sale_terms.py는 아랍어·영어 조건 분류, validation.py는 검증과 변경 이력, region_stats.py는 지역 매핑을 담당합니다.
+- assets/pricing.js가 표본과 지표를 공통 계산합니다. 지도, 그래프, 엑셀, 뉴스, 화면 제어는 별도 파일입니다.
+- [자료 기준과 한계](data/README.md)를 참고하세요.

@@ -5,8 +5,8 @@
   "note": "첨부 PDF는 거래 중위값이 아니라 기간별 공개 부동산 평균 가격을 제공하므로 역사 그래프는 보고서 평균값을 표시합니다.",
   "periods": [
     {
-      "key": "2024-q1",
-      "label": "2024년 1분기",
+      "key": "2024-01-01_2024-04-30",
+      "label": "2024.01–2024.04",
       "source_file": "2024-05.pdf",
       "period_start": "2024-01-01",
       "period_end": "2024-04-30",
@@ -131,13 +131,18 @@
           "max_price_per_m2_iqd": 1250000,
           "sample_count": 21
         },
-        "baghdad": { "avg_price_per_m2_iqd": 3240000, "change_percent": 0.0, "min_price_per_m2_iqd": 780000, "max_price_per_m2_iqd": 5700000, "sample_count": 438
+        "baghdad": {
+          "avg_price_per_m2_iqd": 3240000,
+          "change_percent": 0.0,
+          "min_price_per_m2_iqd": 780000,
+          "max_price_per_m2_iqd": 5700000,
+          "sample_count": 438
         }
       }
     },
     {
-      "key": "2024-q2",
-      "label": "2024년 2분기",
+      "key": "2024-05-01_2024-08-31",
+      "label": "2024.05–2024.08",
       "source_file": "2024-09.pdf",
       "period_start": "2024-05-01",
       "period_end": "2024-08-31",
@@ -262,13 +267,18 @@
           "max_price_per_m2_iqd": 1483000,
           "sample_count": 7
         },
-        "baghdad": { "avg_price_per_m2_iqd": 3295500, "change_percent": 1.10, "min_price_per_m2_iqd": 800000, "max_price_per_m2_iqd": 5791000, "sample_count": 771
+        "baghdad": {
+          "avg_price_per_m2_iqd": 3295500,
+          "change_percent": 1.1,
+          "min_price_per_m2_iqd": 800000,
+          "max_price_per_m2_iqd": 5791000,
+          "sample_count": 771
         }
       }
     },
     {
-      "key": "2024-q3",
-      "label": "2024년 3분기",
+      "key": "2024-09-01_2024-12-31",
+      "label": "2024.09–2024.12",
       "source_file": "2025-01.pdf",
       "period_start": "2024-09-01",
       "period_end": "2024-12-31",
@@ -393,13 +403,18 @@
           "max_price_per_m2_iqd": 1383000,
           "sample_count": 15
         },
-        "baghdad": { "avg_price_per_m2_iqd": 3366000, "change_percent": 10.08, "min_price_per_m2_iqd": 982000, "max_price_per_m2_iqd": 5750000, "sample_count": 344
+        "baghdad": {
+          "avg_price_per_m2_iqd": 3366000,
+          "change_percent": 10.08,
+          "min_price_per_m2_iqd": 982000,
+          "max_price_per_m2_iqd": 5750000,
+          "sample_count": 344
         }
       }
     },
     {
-      "key": "2025-q1",
-      "label": "2025년 1분기",
+      "key": "2025-01-01_2025-04-30",
+      "label": "2025.01–2025.04",
       "source_file": "2025-05.pdf",
       "period_start": "2025-01-01",
       "period_end": "2025-04-30",
@@ -524,13 +539,18 @@
           "max_price_per_m2_iqd": 1350000,
           "sample_count": 21
         },
-        "baghdad": { "avg_price_per_m2_iqd": 3090000, "change_percent": -9.02, "min_price_per_m2_iqd": 700000, "max_price_per_m2_iqd": 5480000, "sample_count": 398
+        "baghdad": {
+          "avg_price_per_m2_iqd": 3090000,
+          "change_percent": -9.02,
+          "min_price_per_m2_iqd": 700000,
+          "max_price_per_m2_iqd": 5480000,
+          "sample_count": 398
         }
       }
     },
     {
-      "key": "2025-q2",
-      "label": "2025년 2분기",
+      "key": "2025-05-01_2025-08-31",
+      "label": "2025.05–2025.08",
       "source_file": "2025-09.pdf",
       "period_start": "2025-05-01",
       "period_end": "2025-08-31",
@@ -655,13 +675,18 @@
           "max_price_per_m2_iqd": 1450000,
           "sample_count": 17
         },
-        "baghdad": { "avg_price_per_m2_iqd": 3000000, "change_percent": -21.23, "min_price_per_m2_iqd": 667000, "max_price_per_m2_iqd": 5333000, "sample_count": 375
+        "baghdad": {
+          "avg_price_per_m2_iqd": 3000000,
+          "change_percent": -21.23,
+          "min_price_per_m2_iqd": 667000,
+          "max_price_per_m2_iqd": 5333000,
+          "sample_count": 375
         }
       }
     },
     {
-      "key": "2026-q1",
-      "label": "2026년 1분기",
+      "key": "2025-09-01_2025-12-31",
+      "label": "2025.09–2025.12",
       "source_file": "2026-01.pdf",
       "period_start": "2025-09-01",
       "period_end": "2025-12-31",
@@ -786,13 +811,18 @@
           "max_price_per_m2_iqd": 1700000,
           "sample_count": 104
         },
-        "baghdad": { "avg_price_per_m2_iqd": 3625000, "change_percent": 35.89, "min_price_per_m2_iqd": 1000000, "max_price_per_m2_iqd": 6250000, "sample_count": 356
+        "baghdad": {
+          "avg_price_per_m2_iqd": 3625000,
+          "change_percent": 35.89,
+          "min_price_per_m2_iqd": 1000000,
+          "max_price_per_m2_iqd": 6250000,
+          "sample_count": 356
         }
       }
     },
     {
-      "key": "2026-q2",
-      "label": "2026년 2분기",
+      "key": "2026-01-01_2026-04-30",
+      "label": "2026.01–2026.04",
       "source_file": "2026-05.pdf",
       "period_start": "2026-01-01",
       "period_end": "2026-04-30",
@@ -920,8 +950,8 @@
       }
     },
     {
-      "key": "2026-q3",
-      "label": "2026년 3분기",
+      "key": "2026-05-01_2026-08-31",
+      "label": "2026.05–2026.08",
       "source_file": "2026-09.pdf",
       "period_start": "2026-05-01",
       "period_end": "2026-08-31",
@@ -1046,10 +1076,14 @@
           "max_price_per_m2_iqd": 1500000,
           "sample_count": 45
         },
-        "baghdad": { "avg_price_per_m2_iqd": 2729500, "change_percent": -29.72, "min_price_per_m2_iqd": 459000, "max_price_per_m2_iqd": 5000000, "sample_count": 386
+        "baghdad": {
+          "avg_price_per_m2_iqd": 2729500,
+          "change_percent": -29.72,
+          "min_price_per_m2_iqd": 459000,
+          "max_price_per_m2_iqd": 5000000,
+          "sample_count": 386
         }
       }
     }
   ]
 }
-
