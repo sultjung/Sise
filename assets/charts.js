@@ -17,7 +17,7 @@ function plot(series,bar){
     const x=90+gap*(i+.5),v=convert(p.iqd);
     html+=label(x,250,p.label);
     if(v===null){prev=null;html+=label(x,195,'—');return}
-    const h=y(v),c=p.partial?'#7a8590':p.open?'#d45800':'#20262d';
+    const h=y(v),c=p.open?'#d45800':p.partial?'#7a8590':'#20262d';
     if(bar)html+='<rect x="'+(x-21)+'" y="'+h+'" width="42" height="'+(220-h)+'" fill="'+c+'"/>';
     else{
       if(prev&&p.partial===prev.partial)html+='<path d="M'+prev.x+' '+prev.h+'L'+x+' '+h+'" stroke="'+c+'" stroke-width="2.5" '+(p.open||p.partial?'stroke-dasharray="5 5"':'')+'/>';
@@ -52,7 +52,7 @@ function renderTrend(){
   chartData.forEach((p,i)=>{
     p.change=nat?null:change(p,chartData[i-1]);
     p.yoy=nat?null:change(p,chartData[i-12/step]);
-    p.status=nat?p.source:p.open?'진행 중':p.partial?'과거 일부':p.sampleCount<config.minimumRank?'표본 부족':'마감';
+    p.status=nat?p.source:p.open&&p.partial?'진행 중 · 일부':p.open?'진행 중':p.partial?'과거 일부':p.sampleCount<config.minimumRank?'표본 부족':'마감';
   });
   $('graph').innerHTML='<p class="note">'+esc($('series').selectedOptions[0]?.textContent)+'　/　'+currencyMode+' · ㎡'+(nat?'':'　/　'+esc(scopeName()))+'</p>'+plot(chartData,$('type').value==='bar');
   const body=[['단가',...chartData.map(d=>money(d.iqd))],['표본',...chartData.map(d=>d.sampleCount==null?'—':d.sampleCount+'건')]];

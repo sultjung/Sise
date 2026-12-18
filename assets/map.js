@@ -770,7 +770,7 @@ function initMap(){
         const color=Number.isFinite(v)?'hsl(22 89% '+(hi===lo?55:79-37*(v-lo)/(hi-lo))+'%)':'#a6adb4';
         document.getElementById('lbl-'+activeMode+'-'+k)?.style.setProperty('--pin-color',color);
         calloutSets[activeMode].anchors[k].setStyle({color});
-        if(activeMode==='region')polyLayers[k].setStyle({fillColor:color,fillOpacity:visibleKeys.includes(k)?.52:.02});
+        if(activeMode==='region')polyLayers[k].setStyle({fillColor:color,fillOpacity:visibleKeys.includes(k) ? .52 : .02});
       }
     }
     [['region',districts],['complex',complexes]].forEach(([mode,data])=>{
@@ -897,6 +897,7 @@ function initMap(){
     if(calloutEditMode) stopCalloutEditing();
     if(mode===activeMode) return;
     selectedHistoryKey='all'; selectedComplexKey=selectedDistrictKey=null;
+    for(const node of Object.values(nationalMarkerLayers))node.getElement()?.classList.remove('selected');
     $('quality-filter').value='all'; $('metric').value='price';
     activeMode=mode;
     map.closePopup();
@@ -974,5 +975,11 @@ function initMap(){
 
 Object.values(polyLayers).forEach(poly=>{poly.unbindTooltip();poly.setStyle({fillOpacity:.05,opacity:.4})});
 updateLegend();
-return {sync(){map.closePopup();updateCalloutTexts();updateNationalMarkerTexts();scheduleCalloutLayout();},select(k){({complex:selectComplex,region:selectDistrict,national:selectGovernorate})[activeMode](k)}};
+return {sync(){
+  map.closePopup();
+  if(activeMode==='complex'&&!visibleKeys.includes(selectedComplexKey))selectedComplexKey=null;
+  if(activeMode==='region'&&!visibleKeys.includes(selectedDistrictKey))selectedDistrictKey=null;
+  if(activeMode!=='national')styleSelection(activeMode,activeMode==='complex'?selectedComplexKey:selectedDistrictKey);
+  updateCalloutTexts();updateNationalMarkerTexts();scheduleCalloutLayout();
+},select(k){({complex:selectComplex,region:selectDistrict,national:selectGovernorate})[activeMode](k)}};
 }

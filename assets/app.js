@@ -27,8 +27,9 @@ function renderCards(){
   const previousIDs=new Set((previous?.refs||[]).map(i=>ledger.versions[i].id));
   const added=latest.refs.map(i=>ledger.versions[i]).filter(r=>!previousIDs.has(r.id)&&accept(r,'strict'));
   const summary=previous?'직전 수집일 '+previous.date+' 대비 새로 확인한 현금·완납 매물 '+added.length+'건':'첫 수집 기준 총 '+latest.count+'건 중 현금·완납 검증 통과 '+latest.cash+'건';
-  $('audit-body').innerHTML='<p><b>'+summary+' · 전체 등록 기간</b></p><p class="note">Ibaity 승인·활성 매매 매물의 금액과 면적, 위치, 결제 조건을 검사합니다. 기본값은 상세 원문과 일치하는 현금·완납 명시 건입니다. 계약 체결과 실제 잔금 납부 여부는 확인할 수 없습니다. 검토용은 조건 미기재·중복 의심·이상치를 포함합니다.</p><div class="scroll">'+
-    table(['등록일','단지 또는 지역','면적','호가','판정','반영','원문'],recent.map(r=>[r.created,esc(complexes[r.key]?.nameKr||districts[r.region]?.nameKr||'미확인'),r.area+'㎡',money(r.price),esc(reasons[r.flag||r.terms]||'확인 필요')+(r.related?' · '+esc(r.related):''),included.includes(r)?'반영':'제외',link(linkFor(r),r.id)]))+'</div>';
+  const history=ledger.weeks.slice(-13).reverse().map(w=>[w.date,w.count,w.cash,w===ledger.weeks[0]?'기준일':w.added,w.changed,w.removed]);
+  $('audit-body').innerHTML='<p><b>'+summary+' · 전체 등록 기간</b></p><div class="scroll">'+table(['확인일','검토','기본 통과','신규 ID','변경','미노출'],history)+'</div><p class="note">Ibaity 승인·활성 매매 매물의 금액과 면적, 위치, 결제 조건을 검사합니다. 기본값은 상세 원문과 일치하는 현금·완납 명시 건입니다. 계약 체결과 실제 잔금 납부 여부는 확인할 수 없습니다. 검토용은 조건 미기재·중복 의심·이상치를 포함합니다.</p><div class="scroll">'+
+    table(['등록일','단지 또는 지역','면적','호가','판정','반영','원문'],recent.slice().sort((a,b)=>Number(included.includes(b))-Number(included.includes(a))||Number(b.key===bKey)-Number(a.key===bKey)).map(r=>[r.created,esc(complexes[r.key]?.nameKr||districts[r.region]?.nameKr||'미확인'),r.area+'㎡',money(r.price),esc(reasons[r.flag||r.terms]||'확인 필요')+(r.related?' · '+esc(r.related):''),included.includes(r)?'반영':'제외',link(linkFor(r),r.id)]))+'</div>';
 }
 function renderList(){
   const nat=activeMode==='national', reg=activeMode==='region', src=items();
