@@ -37,7 +37,6 @@ function renderList(){
   $('metric').querySelector('[value=units]').disabled=reg;
   const qualify=d=>({all:true,none:!d.sampleCount,rank:d.sampleCount>=config.minimumRank,limited:d.sampleCount>0&&d.sampleCount<config.minimumRank})[$('quality-filter').value];
   visibleKeys=Object.keys(src).filter(k=>nat||qualify(src[k]));
-  const tier=d=>d.sampleCount>=config.minimumRank?0:d.sampleCount?1:2;
   visibleKeys.sort((a,b)=>{
     const x=src[a][nat?'usd':'iqd'],y=src[b][nat?'usd':'iqd'];
     if(Number.isFinite(x)!==Number.isFinite(y))return Number.isFinite(x)?-1:1;
@@ -47,7 +46,7 @@ function renderList(){
   $('list-panel-count').textContent=visibleKeys.length+' / '+Object.keys(src).length;
   $('view-section-title').textContent=nat?'이라크 주별 시세':reg?'바그다드 지역별 시세':'바그다드 아파트 단지별 시세';
   $('view-section-note').textContent=nat?config.nationalDate+' 기준 Ibaity 가격 범위 중간값 · 인구는 2024년 총조사 · 상단 매물 필터 미적용':
-    (reg?'단지별 ㎡당 호가 중앙값의 중앙값':'단지별 ㎡당 호가 중앙값')+' · 최근 '+$('days').value+'일 · '+scopeName()+' · 표본 등급 A 20건 이상, B 10–19건, C 5–9건, D 1–4건 · ㎡당 호가 높은 순 · 5건 미만은 순위 제외(참고)';
+    (reg?'단지별 ㎡당 호가 중앙값의 중앙값':'단지별 ㎡당 호가 중앙값')+' · 최근 '+$('days').value+'일 · '+scopeName()+' · 표본 등급 A 20건 이상, B 10–19건, C 5–9건, D 1–4건 · ㎡당 호가 높은 순 · D등급은 참고용 · 시세 미확인은 순위 제외';
   $('list-panel-title').textContent=nat?'이라크 주별 자료':reg?'지역별 아파트':'아파트 단지';
   $('map-panel-count').textContent=nat?'주도 기준 대표 위치':'진한 주황색일수록 높은 값 · 회색은 자료 없음';
   let rank=0;
@@ -55,7 +54,7 @@ function renderList(){
     const d=src[k];
     const detail=nat?'인구 '+nfmt(d.population/10000)+'만명 · 가구당 '+d.avgHouseholdSize+'명 · 천 명당 주택 '+d.housingPer1000+'호':
       d.sampleCount+'건'+(reg?' · '+d.groupCount+'개 단지':'')+(d.last?' · '+d.last:'')+(d.grade==='—'?'':' · '+d.grade+'등급');
-    return '<button class="district-row'+(selectedHistoryKey===k?' active':'')+'" data-key="'+k+'"><small>'+(!nat&&tier(d)?'–':String(++rank).padStart(2,'0'))+'</small><span>'+esc(d.nameKr)+'<small>'+esc(detail)+'</small></span><b>'+(nat?money(d.usd*RATE):metricLabel(d))+'</b></button>';
+    return '<button class="district-row'+(selectedHistoryKey===k?' active':'')+'" data-key="'+k+'"><small>'+(!Number.isFinite(d[nat?'usd':'iqd'])?'–':String(++rank).padStart(2,'0'))+'</small><span>'+esc(d.nameKr)+'<small>'+esc(detail)+'</small></span><b>'+(nat?money(d.usd*RATE):metricLabel(d))+'</b></button>';
   }).join('')||'<p class="empty">조건을 충족하는 표본이 없습니다.</p>';
   $('district-list').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     if(mapUI)mapUI.select(b.dataset.key);
