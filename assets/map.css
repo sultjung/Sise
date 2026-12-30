@@ -115,3 +115,18 @@
   .map-popup a{ display:inline-block; margin-top:8px; color:#315EBA; font-size:10.5px; font-weight:700; }
   .map-popup .popup-listings{ display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
   .map-popup .popup-listings a{ margin:0; padding:4px 6px; background:#F2F6FF; border-radius:4px; font-size:9.5px; }
+
+/* Google is rendered in its own native map container, behind the existing
+   transparent Sise overlay. Keep the provider's attribution strip unobscured. */
+#map-frame{position:relative;display:flex;flex:1;isolation:isolate;min-width:0}
+#google-basemap{position:absolute;inset:0;z-index:0;visibility:hidden}
+#map{position:relative;z-index:1;min-width:0}
+#map-frame.google-active #map{background:transparent;clip-path:inset(0 0 28px 0)}
+#map-frame.google-active .leaflet-control-attribution{display:none}
+.map-provider{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--hw-border);flex-wrap:wrap}
+.map-provider[hidden]{display:none}
+.map-provider div{display:flex;gap:4px}
+.map-provider button{font:inherit;font-size:12px;padding:5px 9px;border:1px solid var(--hw-border);border-radius:5px;background:#fff;color:var(--hw-ink);cursor:pointer}
+.map-provider button[aria-pressed="true"]{border-color:var(--hw-orange);background:var(--hw-orange-light);font-weight:700}
+.map-provider button:disabled{opacity:.45;cursor:default}
+#map-provider-status{font-size:11px;color:var(--hw-ink-soft)}

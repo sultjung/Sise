@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="./assets/map.css?v=20261221a">
+<link rel="stylesheet" href="./assets/map.css?v=20261230g">
 <link rel="stylesheet" href="./assets/style.css?v=20261218d">
 </head>
 <body>
@@ -59,9 +59,10 @@
     </div>
     <div class="panel">
       <div class="panel-head"><h3>지도로 보기</h3><div class="count" id="map-panel-count">확인 위치·참고 위치</div></div>
-      <div id="map"></div>
+      <div id="map-provider" class="map-provider" hidden><div role="group" aria-label="배경 지도"><button type="button" data-map-type="roadmap" aria-pressed="false">일반 지도</button><button type="button" data-map-type="satellite" aria-pressed="false">위성 지도</button><button type="button" data-map-type="osm" aria-pressed="true">기존 지도</button></div><span id="map-provider-status" role="status">OpenStreetMap</span></div>
+      <div id="map-frame"><div id="google-basemap" aria-label="Google Maps 배경 지도"></div><div id="map"></div></div>
       <div class="map-attribution-note">
-        본 지도와 교육시설 위치 데이터는
+        배경 지도는 선택한 지도 제공자의 표기를 따릅니다. 교육·의료시설 위치 데이터와 기존 지도는
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>의 데이터를 기반으로 하며,
         <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License(ODbL) 1.0</a>에 따라 이용됩니다.
         지도 데이터의 정확성·완전성·최신성을 보증하지 않습니다. © OpenStreetMap contributors.
@@ -121,7 +122,8 @@
 <script src="./assets/pricing.js?v=20261218b"></script>
 <script src="./assets/charts.js?v=20261218d"></script>
 <script src="./assets/excel.js"></script>
-<script src="./assets/map.js"></script>
+<script src="./assets/google-basemap.js?v=20261230g"></script>
+<script src="./assets/map.js?v=20261230g"></script>
 <script src="./assets/news.js"></script>
 <script src="./assets/app.js?v=20261221b"></script>
 </body></html>

@@ -51,14 +51,14 @@ function initMap(){
   const mapPanelCount = document.getElementById('map-panel-count');
 
 
-  const map = L.map('map',{scrollWheelZoom:true});
+  const map = L.map('map',{scrollWheelZoom:true,minZoom:2,maxZoom:19,zoomAnimation:false});
   map.createPane('educationPane');
   map.getPane('educationPane').style.zIndex='445';
   map.getPane('educationPane').style.pointerEvents='auto';
   map.createPane('greenZonePane');
   map.getPane('greenZonePane').style.zIndex='410';
   map.getPane('greenZonePane').style.pointerEvents='none';
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
     attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom:19
   }).addTo(map);
@@ -74,6 +74,7 @@ function initMap(){
   const nationalPolygonLayers = {};
   const greenZoneLayers = [];
   map.fitBounds(complexBounds,{padding:[24,24]});
+  attachGoogleBasemap(map, osmLayer);
 
   const polyLayers = {};
   const calloutGroups = {region:L.layerGroup(),complex:L.layerGroup().addTo(map)};
@@ -334,7 +335,7 @@ function initMap(){
         const angle=item.preferredAngle+step;
         const x=item.point.x+Math.cos(angle)*radius,y=item.point.y+Math.sin(angle)*radius;
         const rect=rectAt(x,y,item.width,item.height,7);
-        if(rect.left<10||rect.right>size.x-10||rect.top<10||rect.bottom>size.y-10) return;
+        if(rect.left<10||rect.right>size.x-10||rect.top<10||rect.bottom>size.y-(document.getElementById('map-frame')?.classList.contains('google-active')?38:10)) return;
         const labelOverlap=placed.reduce((sum,p)=>sum+overlapArea(rect,p.rect),0);
         const obstacleOverlap=obstacles.reduce((sum,o)=>sum+overlapArea(rect,o),0);
         const penalty=labelOverlap*24+obstacleOverlap*30+Math.abs(radius-item.preferredRadius);
@@ -342,7 +343,7 @@ function initMap(){
       }));
       if(!best){
         const x=Math.max(item.width/2+12,Math.min(size.x-item.width/2-12,item.point.x+Math.cos(item.preferredAngle)*item.preferredRadius));
-        const y=Math.max(item.height/2+12,Math.min(size.y-item.height/2-12,item.point.y+Math.sin(item.preferredAngle)*item.preferredRadius));
+        const y=Math.max(item.height/2+12,Math.min(size.y-item.height/2-(document.getElementById('map-frame')?.classList.contains('google-active')?40:12),item.point.y+Math.sin(item.preferredAngle)*item.preferredRadius));
         best={x,y,rect:rectAt(x,y,item.width,item.height,7),penalty:Infinity};
       }
       item.x=best.x;item.y=best.y;placed.push({key:item.key,rect:best.rect});
@@ -808,7 +809,7 @@ function initMap(){
     Object.values(polyLayers).forEach(poly=>{poly.setStyle({weight:1.5});poly.closeTooltip();});
     styleSelection('region',null);
     document.querySelectorAll('.district-row').forEach(r=>r.classList.remove('active'));
-    map.flyToBounds(fullBounds,{padding:[24,24],duration:.6});
+    map.flyToBounds(fullBounds,{padding:[24,24],duration:.6,animate:false});
     scheduleCalloutLayout();
   }
 
@@ -823,7 +824,7 @@ function initMap(){
     styleSelection('region',key);
     document.querySelectorAll('.district-row').forEach(r=>r.classList.toggle('active',r.dataset.key===key));
     document.querySelector(`.district-row[data-key="${key}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});
-    map.flyToBounds(polyLayers[key].getBounds(),{padding:[60,60],maxZoom:14,duration:.6});
+    map.flyToBounds(polyLayers[key].getBounds(),{padding:[60,60],maxZoom:14,duration:.6,animate:false});
     polyLayers[key].openTooltip();
   }
 
@@ -832,7 +833,7 @@ function initMap(){
     map.closePopup();
     styleSelection('complex',null);
     document.querySelectorAll('.district-row').forEach(r=>r.classList.remove('active'));
-    map.flyToBounds(complexBounds,{padding:[55,55],duration:.6});
+    map.flyToBounds(complexBounds,{padding:[55,55],duration:.6,animate:false});
     scheduleCalloutLayout();
   }
 
@@ -846,7 +847,7 @@ function initMap(){
     styleSelection('complex',key);
     document.querySelectorAll('.district-row').forEach(r=>r.classList.toggle('active',r.dataset.key===key));
     document.querySelector(`.district-row[data-key="${key}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});
-    map.flyTo(complexes[key].centroid,Math.max(map.getZoom(),14),{duration:.6});
+    map.flyTo(complexes[key].centroid,Math.max(map.getZoom(),14),{duration:.6,animate:false});
     calloutSets.complex.anchors[key].openPopup();
   }
 
@@ -858,7 +859,7 @@ function initMap(){
     Object.values(nationalCalloutSets.halos).forEach(halo=>halo.setStyle({color:'#fff',weight:5.5,opacity:.88}));
     Object.values(nationalCalloutSets.leaders).forEach(leader=>leader.setStyle({color:'#374151',weight:2.2,opacity:.94}));
     Object.values(nationalCalloutSets.anchors).forEach(anchor=>anchor.setStyle({color:'#374151',weight:2.3}));
-    map.fitBounds(nationalBounds,{padding:[24,24],duration:.6});
+    map.fitBounds(nationalBounds,{padding:[24,24],duration:.6,animate:false});
     scheduleCalloutLayout();
   }
 
@@ -881,7 +882,7 @@ function initMap(){
     nationalCalloutSets.halos[key]?.setStyle({color:'#fff',weight:7,opacity:.9});
     nationalCalloutSets.leaders[key]?.setStyle({color:'#D94800',weight:3.2,opacity:.98});
     nationalCalloutSets.anchors[key]?.setStyle({color:'#D94800',weight:3});
-    map.flyTo(d.coords,Math.max(map.getZoom(),10),{duration:.6});
+    map.flyTo(d.coords,Math.max(map.getZoom(),10),{duration:.6,animate:false});
   }
 
   function updateNationalMarkerTexts(){
