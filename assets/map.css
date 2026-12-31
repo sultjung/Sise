@@ -64,7 +64,7 @@
   .education-controls{margin:0;padding:0;border:0}
   .education-controls strong{display:block;margin-bottom:3px;font-size:11px;line-height:1.35}
   .map-legend .education-toggle{display:flex;align-items:center;gap:5px;width:100%;min-height:26px;border:0;background:transparent;border-radius:4px;padding:3px 4px;margin:0;color:var(--hw-ink-soft);font:600 10.5px/1.25 'Pretendard',sans-serif;text-align:left;cursor:pointer}
-  .map-legend .education-toggle svg{flex:0 0 12px}
+
   .map-legend .education-toggle:hover,.map-legend .education-toggle.active{background:var(--hw-orange-light);color:var(--hw-ink)}
   .map-legend .education-toggle[aria-pressed="true"]{font-weight:750;color:var(--hw-ink)}
   .education-symbol{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid rgba(35,36,40,.32);flex:0 0 auto}
@@ -139,3 +139,15 @@
   .region-callout.complex.selected .price{ font-size:14.5px; }
   .region-callout.complex.selected .region-label{ background:#fff; box-shadow:0 1px 5px rgba(255,97,0,.4); }
   .num .price-unit{ display:block; font-size:.48em; font-weight:600; letter-spacing:0; }
+
+  .facility-icon{
+    display:grid; place-items:center; color:var(--facility-color);
+    background:#fff; border:1px solid var(--facility-color); border-radius:7px;
+    box-shadow:0 1px 4px rgb(15 23 42 / 24%); width:22px; height:22px;
+  }
+  .facility-icon svg{ width:15px; height:15px; }
+  .education-toggle .facility-icon{
+    flex:0 0 18px; width:18px; height:18px; border:0; border-radius:5px;
+    background:color-mix(in srgb,var(--facility-color) 12%,white); box-shadow:none;
+  }
+  .education-toggle .facility-icon svg{ width:13px; height:13px; }

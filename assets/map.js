@@ -585,7 +585,6 @@ function initMap(){
   }
   map.on('move zoom',()=>{if(activeMode!=='complex') scheduleCalloutLayout();});
   map.on('moveend zoomend resize',scheduleCalloutLayout);
-  map.on('moveend',()=>{if(!usesGoogleFacilities()) loadEducationForCurrentView();});
 
   let legendDiv;
   const legend=L.control({position:'topright'});
@@ -610,12 +609,27 @@ function initMap(){
   let bundledEducationPromise=null;
   let facilityRevision=0;
   let googleFacilityResults=null;
+  let googleFacilitySearchKey='';
+  let facilitySearchTimer;
+
+  function scheduleFacilitySearch(){
+    clearTimeout(facilitySearchTimer);
+    if(activeMode==='national'||!Object.values(educationEnabled).some(Boolean)) return;
+    if(!usesGoogleFacilities()){
+      loadEducationForCurrentView();
+      return;
+    }
+    facilitySearchTimer=setTimeout(loadEducationForCurrentView,450);
+  }
 
   function usesGoogleFacilities(){
     return document.getElementById('map-frame').classList.contains('google-active');
   }
 
+  map.on('moveend resize',scheduleFacilitySearch);
   map.on('basemapchange',()=>{
+    clearTimeout(facilitySearchTimer);
+    googleFacilitySearchKey='';
     facilityRevision++;
     educationLoading=false;
     educationError='';
@@ -638,12 +652,18 @@ function initMap(){
     if(amenity==='school'||tags['building']==='school'||tags['school:level']) return 'unknown';
     return null;
   }
-  function educationIconSvg(type,mode='map'){
-    const size=mode==='legend'?12:9;
-    if(type==='hospital') return `<svg class="education-svg hospital" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#16A34A"/><path d="M7 3h2v4h4v2H9v4H7V9H3V7h4z" fill="#fff"/></svg>`;
-    if(type==='university') return `<svg class="education-svg university" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 15 5 8 8 1 5zM3 7v4l5 3 5-3V7L8 10z" fill="#1E3A5F"/><path d="M2 14h12" stroke="#1E3A5F" stroke-width="2"/></svg>`;
-    const color=educationTypes[type]?.color||'#64748B';
-    return `<svg class="education-svg school" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 7 8 1l7 6v8H1z" fill="${color}"/><path d="M5 9h2v6H5zm4 0h2v6H9zM3 7h10v2H3z" fill="#fff"/></svg>`;
+  const facilityGlyphs={
+    primary:'M8 12A5 5 0 0 0 3 11V4a5 5 0 0 1 5 1.6A5 5 0 0 1 13 4v7a5 5 0 0 0-5 1ZM8 6v6',
+    middle:'M3 11.5 11.5 3l1.5 1.5-8.5 8.5H3v-1.5Zm6.8-6.8 1.5 1.5M8 13h5',
+    high:'M2.5 7 8 2.8 13.5 7M4 7v6h8V7M7 13V9h2v4M7 6h2',
+    university:'M2 6.5 8 3l6 3.5L8 10 2 6.5ZM4.5 8v3.2c1.8 1.4 5.2 1.4 7 0V8M14 6.5v4',
+    hospital:'M8 4.4v7.2M4.4 8h7.2',
+    unknown:'M3.5 5.5 8 2.8l4.5 2.7V13h-9V5.5ZM6.8 13V9.2h2.4V13'
+  };
+  function educationIconSvg(type){
+    return `<span class="facility-icon" data-facility-kind="${type}" style="--facility-color:${educationTypes[type].color}"
+      aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45"
+      stroke-linecap="round" stroke-linejoin="round"><path d="${facilityGlyphs[type]}"/></svg></span>`;
   }
   function escapeEducationText(value){
     return String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -786,12 +806,12 @@ function initMap(){
 
   function addFacilityMarker(position,type,name,placeId){
     const label=type==='unknown'?'학교 · 학급 구분 미확인':educationTypes[type].label;
-    const marker=L.marker(position,{pane:'educationPane',icon:L.divIcon({
-      className:'facility-marker',html:educationIconSvg(type,'map'),iconSize:[14,14],iconAnchor:[7,7]
+    const marker=L.marker(position,{pane:'educationPane',riseOnHover:true,icon:L.divIcon({
+      className:'facility-marker',html:educationIconSvg(type),iconSize:[22,22],iconAnchor:[11,11]
     })});
     const tooltip=document.createElement('span');
     tooltip.textContent=name;
-    marker.bindTooltip(tooltip,{direction:'top',offset:[0,-4],opacity:.96});
+    marker.bindTooltip(tooltip,{direction:'top',offset:[0,-10],opacity:.96});
     const googleLink=placeId
       ? '<span><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(name)+'&amp;query_place_id='+encodeURIComponent(placeId)+'">Google 지도에서 보기 ↗</a></span>'
       : '';
@@ -801,14 +821,20 @@ function initMap(){
   }
 
   async function searchGoogleFacilities(bounds,types){
+    const key=[activeMode,types.join(','),...bounds.toBBoxString().split(',').map(value=>Number(value).toFixed(5))].join('|');
+    if(googleFacilitySearchKey===key) return;
+    googleFacilitySearchKey=key;
+    const revision=++facilityRevision;
     const center=bounds.getCenter();
     const radius=Math.ceil(Math.max(center.distanceTo(bounds.getNorthEast()),center.distanceTo(bounds.getNorthWest())));
     if(radius>50000){
+      educationLoading=false;
+      googleFacilityResults=null;
+      clearEducationLayers();
       educationError='학교·병원을 검색하려면 지도를 확대해 주세요.';
       updateLegend();
       return;
     }
-    const revision=++facilityRevision;
     educationLoading=true;
     educationError='';
     updateLegend();
@@ -855,11 +881,17 @@ function initMap(){
       }
       googleFacilityResults=seen.size;
       const failures=responses.filter(result=>result.status==='rejected').length;
-      if(failures) educationError=failures===responses.length
-        ? 'Google Places 검색 실패 · API 사용 설정을 확인해 주세요.'
-        : '일부 시설을 불러오지 못했습니다.';
+      if(failures){
+        googleFacilitySearchKey='';
+        educationError=failures===responses.length
+          ? 'Google Places 검색 실패 · 지도를 이동하거나 다시 선택해 주세요.'
+          : '일부 시설을 불러오지 못했습니다.';
+      }
     }catch(error){
-      if(revision===facilityRevision) educationError='Google Places를 불러오지 못했습니다.';
+      if(revision===facilityRevision){
+        googleFacilitySearchKey='';
+        educationError='Google Places를 불러오지 못했습니다.';
+      }
     }finally{
       if(revision===facilityRevision){
         educationLoading=false;
@@ -960,24 +992,31 @@ function initMap(){
   function toggleEducationType(type){
     educationEnabled[type]=!educationEnabled[type];
     setEducationLayerVisibility();
+    clearTimeout(facilitySearchTimer);
     if(educationEnabled[type]) loadEducationForCurrentView();
-    else if(usesGoogleFacilities()) googleFacilityResults=null;
+    else if(usesGoogleFacilities()){
+      googleFacilityResults=null;
+      if(!Object.values(educationEnabled).some(Boolean)){
+        facilityRevision++;
+        googleFacilitySearchKey='';
+        educationLoading=false;
+        educationError='';
+        clearEducationLayers();
+      }
+    }
     updateLegend();
   }
 
   function educationControlsHtml(){
     if(activeMode==='national') return '';
-    const buttons=Object.entries(educationTypes).filter(([type])=>type!=='unknown').map(([type,item])=>`<button type="button" class="education-toggle${educationEnabled[type]?' active':''}" data-education-type="${type}" aria-pressed="${educationEnabled[type]}">${educationIconSvg(type,'legend')}${item.label}</button>`).join('');
+    const buttons=Object.entries(educationTypes).filter(([type])=>type!=='unknown').map(([type,item])=>`<button type="button" class="education-toggle${educationEnabled[type]?' active':''}" data-education-type="${type}" aria-pressed="${educationEnabled[type]}">${educationIconSvg(type)}${item.label}</button>`).join('');
     const googleSource=usesGoogleFacilities();
-    const canSearch=googleSource&&Object.values(educationEnabled).some(Boolean);
-    const search=canSearch?`<button type="button" class="education-toggle" data-facility-search ${educationLoading?'disabled':''}>이 영역 검색</button>`:'';
     const source=googleSource?'Google Maps':'OpenStreetMap';
     const results=googleSource&&googleFacilityResults!==null?` · 검색 결과 ${googleFacilityResults}곳`:'';
-    return `<div class="education-controls"><strong>학교·병원 표시</strong>${buttons}${search}<span class="education-note">${source}${results}</span>${educationLoading?'<span class="education-loading">학교·병원 위치 불러오는 중…</span>':educationError?`<span class="education-loading">${educationError}</span>`:'<span class="education-note">아이콘을 클릭하면 지도에 표시됩니다</span>'}</div>`;
+    return `<div class="education-controls"><strong>학교·병원 표시</strong>${buttons}<span class="education-note">${source}${results}</span>${educationLoading?'<span class="education-loading">학교·병원 위치 불러오는 중…</span>':educationError?`<span class="education-loading">${educationError}</span>`:'<span class="education-note">지도를 이동하면 검색 결과가 갱신됩니다</span>'}</div>`;
   }
 
   function bindEducationControls(){
-    legendDiv.querySelector('[data-facility-search]')?.addEventListener('click',loadEducationForCurrentView);
     legendDiv.querySelectorAll('[data-education-type]').forEach(button=>{
       button.addEventListener('click',()=>toggleEducationType(button.dataset.educationType));
     });
@@ -1172,7 +1211,7 @@ function initMap(){
       map.fitBounds(complexBounds,{padding:[24,24]});
     }
     refresh();setEducationLayerVisibility();updateLegend();
-    if(!usesGoogleFacilities()) loadEducationForCurrentView();
+    scheduleFacilitySearch();
     setTimeout(scheduleCalloutLayout,80);
   }
 
