@@ -315,19 +315,22 @@ function initMap(){
     const positions=[];
     for(const item of items){
       const direction=item.manualAngle??Math.atan2(item.point.y-center.y,item.point.x-center.x);
-      const blocked=obstacles.concat(items.filter(other=>other!==item).map(other=>rectAt(other.point.x,other.point.y,10,10)));
+      const otherAnchors=items.filter(other=>other!==item);
+      const blocked=obstacles.concat(otherAnchors.map(other=>rectAt(other.point.x,other.point.y,8,8)));
+      const lineObstacles=obstacles.concat(otherAnchors.filter(other=>item.point.distanceTo(other.point)>8)
+        .map(other=>rectAt(other.point.x,other.point.y,6,6)));
       const candidates=[];
-      for(let step=-8;step<8;step++){
-        const angle=direction+step*Math.PI/8;
+      for(let step=-16;step<16;step++){
+        const angle=direction+step*Math.PI/16;
         const ux=Math.cos(angle),uy=Math.sin(angle);
         const edge=Math.min(item.width/2/Math.max(Math.abs(ux),.001),item.height/2/Math.max(Math.abs(uy),.001));
-        for(const gap of [14,24,38,54,74,98,128,164]){
+        for(const gap of [12,20,30,42,56,72,92,116,146,182,224]){
           const x=item.point.x+ux*(edge+gap),y=item.point.y+uy*(edge+gap);
           const rect=rectAt(x,y,item.width,item.height,5);
           if(rect.left<10||rect.right>size.x-10||rect.top<10||rect.bottom>bottom) continue;
           const end=connectorEnd(item.point,{...item,x,y});
-          if(blocked.some(box=>overlapArea(rect,box)||segmentHitsRect(item.point,end,box))) continue;
-          candidates.push({x,y,rect,end,score:gap+Math.abs(step)*15});
+          if(blocked.some(box=>overlapArea(rect,box))||lineObstacles.some(box=>segmentHitsRect(item.point,end,box))) continue;
+          candidates.push({x,y,rect,end,score:gap+Math.abs(step)*8});
         }
       }
       candidates.sort((a,b)=>a.score-b.score);
