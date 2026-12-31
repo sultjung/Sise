@@ -99,9 +99,11 @@ function initMap(){
   const SAVED_COMPLEX_OFFSETS_KEY='sise-complex-callout-offsets';
   const SAVED_NATIONAL_OFFSETS_KEY='sise-national-callout-offsets';
   let calloutEditMode=false;
+  const manualComplexOffsets={};
   try{
     const savedOffsets=JSON.parse(localStorage.getItem(SAVED_COMPLEX_OFFSETS_KEY)||'null');
-    if(savedOffsets&&typeof savedOffsets==='object') Object.assign(calloutOffsets.complex,savedOffsets);
+    if(savedOffsets&&typeof savedOffsets==='object') Object.assign(manualComplexOffsets,savedOffsets);
+    Object.assign(calloutOffsets.complex,manualComplexOffsets);
   }catch(error){ /* local storage may be unavailable */ }
   try{
     const savedOffsets=JSON.parse(localStorage.getItem(SAVED_REGION_OFFSETS_KEY)||'null');
@@ -287,6 +289,67 @@ function initMap(){
     return L.point(label.x+dx*scale,label.y+dy*scale);
   }
 
+  function placeComplexCallouts(items,size,obstacles,bottom){
+    const center=map.latLngToContainerPoint(complexBounds.getCenter());
+    const segmentHitsRect=(start,end,rect)=>{
+      let first=0,last=1;
+      for(const [axis,min,max] of [['x',rect.left,rect.right],['y',rect.top,rect.bottom]]){
+        const delta=end[axis]-start[axis];
+        if(!delta){
+          if(start[axis]<min||start[axis]>max) return false;
+          continue;
+        }
+        const a=(min-start[axis])/delta,b=(max-start[axis])/delta;
+        first=Math.max(first,Math.min(a,b));
+        last=Math.min(last,Math.max(a,b));
+        if(first>last) return false;
+      }
+      return true;
+    };
+    const turn=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    const linesTouch=(a,b,c,d)=>{
+      if(Math.max(a.x,b.x)<Math.min(c.x,d.x)||Math.max(c.x,d.x)<Math.min(a.x,b.x)||
+         Math.max(a.y,b.y)<Math.min(c.y,d.y)||Math.max(c.y,d.y)<Math.min(a.y,b.y)) return false;
+      return turn(a,b,c)*turn(a,b,d)<=0&&turn(c,d,a)*turn(c,d,b)<=0;
+    };
+    const positions=[];
+    for(const item of items){
+      const direction=item.manualAngle??Math.atan2(item.point.y-center.y,item.point.x-center.x);
+      const blocked=obstacles.concat(items.filter(other=>other!==item).map(other=>rectAt(other.point.x,other.point.y,10,10)));
+      const candidates=[];
+      for(let step=-8;step<8;step++){
+        const angle=direction+step*Math.PI/8;
+        const ux=Math.cos(angle),uy=Math.sin(angle);
+        const edge=Math.min(item.width/2/Math.max(Math.abs(ux),.001),item.height/2/Math.max(Math.abs(uy),.001));
+        for(const gap of [14,24,38,54,74,98,128,164]){
+          const x=item.point.x+ux*(edge+gap),y=item.point.y+uy*(edge+gap);
+          const rect=rectAt(x,y,item.width,item.height,5);
+          if(rect.left<10||rect.right>size.x-10||rect.top<10||rect.bottom>bottom) continue;
+          const end=connectorEnd(item.point,{...item,x,y});
+          if(blocked.some(box=>overlapArea(rect,box)||segmentHitsRect(item.point,end,box))) continue;
+          candidates.push({x,y,rect,end,score:gap+Math.abs(step)*15});
+        }
+      }
+      candidates.sort((a,b)=>a.score-b.score);
+      positions.push({item,candidates});
+    }
+
+    const bySpace=positions.slice().sort((a,b)=>a.candidates.length-b.candidates.length);
+    let best=[];
+    for(const order of [positions,bySpace,bySpace.slice().reverse()]){
+      const placed=[];
+      for(const {item,candidates} of order){
+        const candidate=candidates.find(({rect,end})=>placed.every(other=>
+          !overlapArea(rect,other.rect)&&!segmentHitsRect(item.point,end,other.rect)&&
+          !segmentHitsRect(other.item.point,other.end,rect)&&!linesTouch(item.point,end,other.item.point,other.end)));
+        if(candidate) placed.push({...candidate,item});
+      }
+      if(placed.length>best.length) best=placed;
+      if(best.length===items.length) break;
+    }
+    return new Map(best.map(position=>[position.item.key,position]));
+  }
+
   function layoutCallouts(){
     if(calloutEditMode && (activeMode==='complex'||activeMode==='region'||activeMode==='national')) return;
     const isNational=activeMode==='national';
@@ -316,7 +379,10 @@ function initMap(){
       const offset=isNational
         ? (nationalCalloutOffsets[key]||[76,-52])
         : (calloutOffsets[activeMode][key]||[76,-52]);
-      items.push({key,point,width:Math.max(complexMode?112:78,bounds.width),height:Math.max(complexMode?50:38,bounds.height),preferredAngle:Math.atan2(offset[1],offset[0]),preferredRadius:Math.max(complexMode?82:68,Math.hypot(...offset))});
+      const manual=manualComplexOffsets[key];
+      const manualAngle=activeMode==='complex'&&Array.isArray(manual)&&manual.length===2&&manual.every(Number.isFinite)
+        ? Math.atan2(manual[1],manual[0]) : null;
+      items.push({key,point,manualAngle,width:Math.max(complexMode?112:78,bounds.width),height:Math.max(complexMode?50:38,bounds.height),preferredAngle:Math.atan2(offset[1],offset[0]),preferredRadius:Math.max(complexMode?82:68,Math.hypot(...offset))});
     });
 
     const obstacles=['.leaflet-control-zoom','.map-legend','.cbd-label'].map(selector=>document.querySelector(selector)).filter(Boolean).map(el=>{
@@ -325,6 +391,28 @@ function initMap(){
     });
     items.forEach(item=>item.neighbors=items.filter(other=>other!==item&&item.point.distanceTo(other.point)<150).length);
     items.sort((a,b)=>a.key===selected?-1:b.key===selected?1:b.neighbors-a.neighbors);
+
+    const bottom=size.y-(document.getElementById('map-frame')?.classList.contains('google-active')?38:10);
+    if(activeMode==='complex'){
+      const positions=placeComplexCallouts(items,size,obstacles,bottom);
+      items.forEach(item=>{
+        const position=positions.get(item.key);
+        const label=layers.labels[item.key];
+        if(!position){
+          label.setOpacity(0);
+          const node=label.getElement();
+          if(node){node.style.visibility='hidden';node.tabIndex=-1;}
+          layers.halos[item.key].setStyle({opacity:0});
+          layers.leaders[item.key].setStyle({opacity:0});
+          return;
+        }
+        label.setLatLng(map.containerPointToLatLng(L.point(position.x,position.y)));
+        const line=[data[item.key].centroid,map.containerPointToLatLng(position.end)];
+        layers.halos[item.key].setLatLngs(line);
+        layers.leaders[item.key].setLatLngs(line);
+      });
+      return;
+    }
 
     const placed=[];
     const angleSteps=[0,-.34,.34,-.7,.7,-1.08,1.08,Math.PI];
@@ -419,6 +507,7 @@ function initMap(){
   function handleCalloutDrag(mode,key){
     const config=editCalloutConfig(mode),marker=config.layers.labels[key],anchor=map.latLngToContainerPoint(config.anchorOf(config.data[key])),label=map.latLngToContainerPoint(marker.getLatLng());
     config.offsets[key]=[Math.round(label.x-anchor.x),Math.round(label.y-anchor.y)];
+    if(mode==='complex') manualComplexOffsets[key]=config.offsets[key];
     syncCalloutLeader(mode,key);
     try{localStorage.setItem(config.storageKey,JSON.stringify(config.offsets));}catch(error){ /* local storage may be unavailable */ }
   }
