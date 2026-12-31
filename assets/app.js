@@ -16,7 +16,7 @@ function renderCards(){
   $('cards').innerHTML=areas.map(a=>{
     const d=byArea(a),ref=a*b.officialIqd;
     return '<article><div class="card-top"><h3>'+a+'<small> ㎡</small></h3><span>'+(!d.sampleCount?'표본 없음':d.sampleCount+'건'+(d.sampleCount<5?' · 참고':''))+'</span></div>'+
-      '<p class="num">'+(d.total?money(d.total):'—')+'</p><div class="pair"><span>㎡당 호가</span><b>'+money(d.iqd)+'</b></div>'+
+      '<p class="num"><span class="price-unit">㎡당 호가</span>'+money(d.iqd)+'</p><div class="pair"><span>총 호가</span><b>'+money(d.total)+'</b></div>'+
       '<div class="pair"><span>기준 분양가</span><b>'+money(ref)+'</b></div><div class="pair"><span>분양가 대비</span><b class="accent">'+percent(delta(d.total,ref))+'</b></div>'+
       '<div class="card-bottom">'+(d.sampleCount?link(linkFor(d.rows[0]),'최근 등록 '+d.last):'조건에 맞는 매물이 없습니다')+'</div></article>';
   }).join('');

@@ -49,9 +49,6 @@
   .region-label .price.dual-market{ color:#315EBA; font-size:12px; }
   .region-label .place{ display:block; margin-top:2px; color:var(--hw-ink-soft); font-size:8.5px; font-weight:550; }
   .region-label .basis-warning{ color:#D7263D; font-weight:800; letter-spacing:-.15px; }
-  .region-callout.complex .region-label{ min-width:112px; padding:6px 9px; }
-  .region-callout.complex .region-label .name{ font-size:10.8px; }
-  .region-callout.complex .region-label .price{ font-size:14.5px; }
   .region-callout.selected .region-label{ padding:5px 9px; box-shadow:0 2px 9px rgba(255,97,0,.45); }
   .region-callout.selected .region-label .name{ font-size:11.5px; }
   .region-callout.selected .region-label .price{ font-size:13.5px; }
@@ -130,3 +127,13 @@
 .map-provider button[aria-pressed="true"]{border-color:var(--hw-orange);background:var(--hw-orange-light);font-weight:700}
 .map-provider button:disabled{opacity:.45;cursor:default}
 #map-provider-status{font-size:11px;color:var(--hw-ink-soft)}
+
+  .region-callout.complex .region-label{
+    min-width:0; max-width:132px; padding:3px 6px; border-radius:5px;
+    background:rgba(255,255,255,.9); box-shadow:0 1px 3px rgba(0,0,0,.14);
+  }
+  .region-callout.complex .name{ font-size:10.5px; overflow:hidden; text-overflow:ellipsis; }
+  .region-callout.complex .name small,.region-callout.complex .place{ display:none; }
+  .region-callout.complex .price{ margin-top:1px; font-size:11.5px; }
+  .region-callout.complex.selected .region-label{ background:#fff; box-shadow:0 1px 5px rgba(255,97,0,.4); }
+  .num .price-unit{ display:block; font-size:.48em; font-weight:600; letter-spacing:0; }

@@ -324,13 +324,13 @@ function initMap(){
         const angle=direction+step*Math.PI/16;
         const ux=Math.cos(angle),uy=Math.sin(angle);
         const edge=Math.min(item.width/2/Math.max(Math.abs(ux),.001),item.height/2/Math.max(Math.abs(uy),.001));
-        for(const gap of [12,20,30,42,56,72,92,116,146,182,224]){
+        for(const gap of [8,14,22,32,44,60,80,106,138,178,224]){
           const x=item.point.x+ux*(edge+gap),y=item.point.y+uy*(edge+gap);
           const rect=rectAt(x,y,item.width,item.height,5);
           if(rect.left<10||rect.right>size.x-10||rect.top<10||rect.bottom>bottom) continue;
           const end=connectorEnd(item.point,{...item,x,y});
           if(blocked.some(box=>overlapArea(rect,box))||lineObstacles.some(box=>segmentHitsRect(item.point,end,box))) continue;
-          candidates.push({x,y,rect,end,score:gap+Math.abs(step)*8});
+          candidates.push({x,y,rect,end,score:gap*1.2+Math.abs(step)*9});
         }
       }
       candidates.sort((a,b)=>a.score-b.score);
@@ -402,7 +402,7 @@ function initMap(){
       const manual=manualComplexOffsets[key];
       const manualAngle=activeMode==='complex'&&Array.isArray(manual)&&manual.length===2&&manual.every(Number.isFinite)
         ? Math.atan2(manual[1],manual[0]) : null;
-      items.push({key,point,manualAngle,width:Math.max(complexMode?112:78,bounds.width),height:Math.max(complexMode?50:38,bounds.height),preferredAngle:Math.atan2(offset[1],offset[0]),preferredRadius:Math.max(complexMode?82:68,Math.hypot(...offset))});
+      items.push({key,point,manualAngle,width:Math.max(activeMode==='complex'?0:complexMode?112:78,bounds.width),height:Math.max(activeMode==='complex'?0:complexMode?50:38,bounds.height),preferredAngle:Math.atan2(offset[1],offset[0]),preferredRadius:Math.max(complexMode?82:68,Math.hypot(...offset))});
     });
 
     const obstacles=['.leaflet-control-zoom','.map-legend','.cbd-label'].map(selector=>document.querySelector(selector)).filter(Boolean).map(el=>{
@@ -426,6 +426,9 @@ function initMap(){
           layers.leaders[item.key].setStyle({opacity:0});
           return;
         }
+        const isSelected=item.key===selected;
+        layers.halos[item.key].setStyle({weight:isSelected?4:3,opacity:.8});
+        layers.leaders[item.key].setStyle({weight:isSelected?2.2:1.35,opacity:isSelected?.95:.72});
         label.setLatLng(map.containerPointToLatLng(L.point(position.x,position.y)));
         const line=[data[item.key].centroid,map.containerPointToLatLng(position.end)];
         layers.halos[item.key].setLatLngs(line);
@@ -580,7 +583,8 @@ function initMap(){
     cancelAnimationFrame(calloutFrame);
     calloutFrame=requestAnimationFrame(layoutCallouts);
   }
-  map.on('move zoom resize',scheduleCalloutLayout);
+  map.on('move zoom',()=>{if(activeMode!=='complex') scheduleCalloutLayout();});
+  map.on('moveend zoomend resize',scheduleCalloutLayout);
   map.on('moveend',()=>{if(activeMode!=='national'&&Object.values(educationEnabled).some(Boolean)) loadEducationForCurrentView();});
 
   let legendDiv;

@@ -78,7 +78,12 @@ async function attachGoogleBasemap(map, osmLayer) {
           center:{lat:center.lat,lng:center.lng}, zoom:Math.round(map.getZoom()),
           mapTypeId:'roadmap', renderingType:'RASTER', tilt:0,
           disableDefaultUI:true, gestureHandling:'none', keyboardShortcuts:false,
-          clickableIcons:false, isFractionalZoomEnabled:false, minZoom:2, maxZoom:19
+          clickableIcons:false, isFractionalZoomEnabled:false, minZoom:2, maxZoom:19,
+          styles:[
+            {featureType:'poi.business',elementType:'labels',stylers:[{visibility:'off'}]},
+            {featureType:'poi.school',elementType:'labels',stylers:[{visibility:'on'}]},
+            {featureType:'poi.medical',elementType:'labels',stylers:[{visibility:'on'}]}
+          ]
         });
         // Keep the OSM layer until Google has actually rendered.
         google.maps.event.addListenerOnce(googleMap, 'tilesloaded', () => {
