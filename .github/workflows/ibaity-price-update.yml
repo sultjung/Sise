@@ -1,18 +1,9 @@
-name: Weekly Ibaity apartment-price update
+name: Monthly Ibaity apartment-price update
 
 on:
-  workflow_dispatch:
-  push:
-    paths:
-      - "scripts/scrape_ibaity.py"
-      - "scripts/region_stats.py"
-      - "scripts/sale_terms.py"
-      - "scripts/validation.py"
-      - "data/config.json"
-      - ".github/workflows/ibaity-price-update.yml"
   schedule:
-    # Every Monday at 00:30 UTC (09:30 KST).
-    - cron: "30 0 * * 1"
+    # 09:30 KST on candidate dates. The date gate allows only the last day.
+    - cron: "30 0 28-31 * *"
 
 permissions:
   contents: write
@@ -23,18 +14,53 @@ concurrency:
 
 jobs:
   collect:
+    if: github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Check the last calendar day in Korea
+        id: month-end
+        env:
+          TZ: Asia/Seoul
+        run: |
+          if [ "$(date +%m)" != "$(date -d tomorrow +%m)" ]; then
+            echo "collect=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.month-end.outputs.collect == 'true'
+        with:
+          ref: main
+      - name: Check whether today already has a snapshot
+        if: steps.month-end.outputs.collect == 'true'
+        id: snapshot
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os
+          from pathlib import Path
+          today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+          latest = json.loads(Path("data/market.json").read_text())["weeks"][-1]["date"]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"new={'true' if latest < today else 'false'}", file=output)
+          PY
       - uses: actions/setup-python@v5
+        if: steps.snapshot.outputs.new == 'true'
         with:
           python-version: "3.12"
-      - run: python -m unittest discover -s tests
-      - run: node tests/pricing.cjs
-      - name: Collect all Baghdad apartment listings from ibaity
-        run: python scripts/scrape_ibaity.py
+      - if: steps.snapshot.outputs.new == 'true'
+        run: python -m unittest discover -s tests
+      - if: steps.snapshot.outputs.new == 'true'
+        run: node tests/pricing.cjs
+      - name: Collect all Baghdad apartment listings from Ibaity
+        if: steps.snapshot.outputs.new == 'true'
+        env:
+          TZ: Asia/Seoul
+        run: |
+          if [ "$(date +%m)" = "$(date -d tomorrow +%m)" ]; then
+            exit 1
+          fi
+          python scripts/scrape_ibaity.py
       - name: Commit ibaity snapshot
+        if: steps.snapshot.outputs.new == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

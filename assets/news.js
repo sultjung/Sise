@@ -35,9 +35,7 @@ async function loadNews(){
   try{saved=await jsonFile('news')}catch(e){console.warn(e)}
   show();
   try{
-    const res=await fetch('https://sultjung.github.io/bismayah2026/data/overseas-news.json',{signal:AbortSignal.timeout(15000)});
-    if(!res.ok)return;
-    const articles=(await res.json()).articles;
+    const {articles}=await jsonFile('overseas-news');
     saved.push(...articles.map(relevantStory).filter(Boolean));
     show();
   }catch(e){console.warn('뉴스 연동 지연',e)}

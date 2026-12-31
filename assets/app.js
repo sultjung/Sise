@@ -194,18 +194,26 @@ async function jsonFile(name){
   return res.json();
 }
 // GitHub Actions bot commits may precede a Pages rebuild. Accept only a
-// validated, newer continuation of the published weekly ledger.
+// validated, newer continuation of the published ledger.
+function monthEndDeadline(observedDate){
+  const observed=new Date(observedDate+'T00:00:00Z');
+  const year=observed.getUTCFullYear(), month=observed.getUTCMonth();
+  const endOfMonth=new Date(Date.UTC(year,month+1,0));
+  const nextMonth=observed.getUTCDate()===endOfMonth.getUTCDate()?month+2:month+1;
+  // Midnight KST immediately after the next scheduled collection day.
+  return Date.UTC(year,nextMonth,1)-9*3600000;
+}
 async function currentBook(){
   const local=await jsonFile('market');
   validateBook(local);
-  if(location.hostname!=='sultjung.github.io'||Date.now()/86400000-day(local.weeks.at(-1).date)<2)return local;
+  if(location.hostname!=='sultjung.github.io'||Date.now()<monthEndDeadline(local.weeks.at(-1).date))return local;
   try{
     const response=await fetch('https://raw.githubusercontent.com/sultjung/Sise/main/data/market.json',{cache:'no-cache',signal:AbortSignal.timeout(5500)});
     if(!response.ok)return local;
     const extra=await response.json();
     validateBook(extra);
     if(extra.weeks.length>local.weeks.length&&['weeks','versions'].every(k=>JSON.stringify(extra[k].slice(0,local[k].length))===JSON.stringify(local[k])))return extra;
-  }catch(e){console.warn('주간 이력 동기화 지연',e)}
+  }catch(e){console.warn('시세 이력 동기화 지연',e)}
   return local;
 }
 async function start(){
@@ -218,8 +226,8 @@ async function start(){
   $('days').innerHTML=config.windows.map(n=>'<option value="'+n+'">최근 '+n+'일</option>').join('');
   $('days').value=180;
   $('fx').value=RATE=config.fx;
-  const stale=Date.now()/86400000-day(latest.date)>9;
-  $('stamp').textContent='매물 확인 '+latest.date.replaceAll('-','.')+'　·　매주 월요일 갱신'+(stale?'　·　갱신 지연, 마지막 정상 자료 표시':'');
+  const stale=Date.now()>=monthEndDeadline(latest.date);
+  $('stamp').textContent='매물 확인 '+latest.date.replaceAll('-','.')+'　·　매월 말일 갱신'+(stale?'　·　갱신 지연, 마지막 정상 자료 표시':'');
   if(stale)$('stamp').className='accent';
   for(const id of ['days','scope','quality-filter','metric'])$(id).onchange=refresh;
   $('fx').onchange=()=>{if($('fx').value&&$('fx').checkValidity())RATE=+$('fx').value;else $('fx').value=RATE;refresh()};

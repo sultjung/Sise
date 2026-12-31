@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_run:
-    workflows: ["Weekly Ibaity apartment-price update", "Update facility map data"]
+    workflows: ["Monthly Ibaity apartment-price update", "Sync Sise property news", "Update facility map data"]
     types: [completed]
     branches: [main]
 
