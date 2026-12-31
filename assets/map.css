@@ -129,11 +129,13 @@
 #map-provider-status{font-size:11px;color:var(--hw-ink-soft)}
 
   .region-callout.complex .region-label{
-    min-width:0; max-width:132px; padding:3px 6px; border-radius:5px;
+    min-width:88px; max-width:156px; padding:5px 8px; border-radius:6px;
     background:rgba(255,255,255,.9); box-shadow:0 1px 3px rgba(0,0,0,.14);
   }
-  .region-callout.complex .name{ font-size:10.5px; overflow:hidden; text-overflow:ellipsis; }
+  .region-callout.complex .name{ font-size:12px; overflow:hidden; text-overflow:ellipsis; }
   .region-callout.complex .name small,.region-callout.complex .place{ display:none; }
-  .region-callout.complex .price{ margin-top:1px; font-size:11.5px; }
+  .region-callout.complex .price{ margin-top:2px; font-size:14px; }
+  .region-callout.complex.selected .name{ font-size:12.5px; }
+  .region-callout.complex.selected .price{ font-size:14.5px; }
   .region-callout.complex.selected .region-label{ background:#fff; box-shadow:0 1px 5px rgba(255,97,0,.4); }
   .num .price-unit{ display:block; font-size:.48em; font-weight:600; letter-spacing:0; }
