@@ -1,5 +1,8 @@
 'use strict';
 const compareKeys=new Set();
+const comparisonSelections={complex:compareKeys,region:new Set(),national:new Set()};
+const comparisonSort={complex:'iqd:desc',region:'iqd:desc',national:'usd:desc'};
+let renderedComparisonMode;
 const areas=[100,120,140];
 function byArea(a){
   const rows=complexes[bKey].rows.filter(r=>r.area===a);
@@ -62,7 +65,7 @@ function renderList(){
   });
 }
 function sortedCompareKeys(){
-  const mode=$('compare-sort').value||'iqd:desc';
+  const mode=comparisonSort.complex;
   const [field,direction]=mode.split(':');
   return orderedComplexKeys.filter(k=>compareKeys.has(k)).sort((a,b)=>{
     const x=complexes[a][field],y=complexes[b][field];
@@ -80,12 +83,64 @@ function compareRows(keys=sortedCompareKeys()){
   });
 }
 const compareHead=['단지명','세대수','표본','현금 명시 / 조건 미확인','등급','㎡당 호가','100㎡ 환산','분양가 대비 (%)','최근 등록'];
+function renderOtherComparison(){
+  const isNational=activeMode==='national', source=items();
+  const keys=[...comparisonSelections[activeMode]];
+  const [field,direction]=comparisonSort[activeMode].split(':');
+  keys.sort((a,b)=>{
+    const x=source[a][field],y=source[b][field];
+    if(Number.isFinite(x)!==Number.isFinite(y)) return Number.isFinite(x)?-1:1;
+    if(Number.isFinite(x)&&x!==y) return direction==='asc'?x-y:y-x;
+    return source[a].nameKr.localeCompare(source[b].nameKr,'ko');
+  });
+  const priceHeader=isNational?'㎡당 가격 범위 중간값':'㎡당 호가';
+  const head=isNational
+    ? ['주','주도',priceHeader,'100㎡ 환산','인구','가구당 인원','천 명당 주택']
+    : ['지역',priceHeader,'100㎡ 환산','집계 단지 수','표본','등급','최근 등록'];
+  const rows=keys.map(key=>{
+    const d=source[key];
+    const price=isNational?d.usd*RATE:d.iqd;
+    const prices=[money(price),Number.isFinite(price)?money(price*100):'—'];
+    return isNational
+      ? [esc(d.nameKr),esc(d.city),...prices,nfmt(d.population),esc(d.avgHouseholdSize),nfmt(d.housingPer1000)]
+      : [esc(d.nameKr),...prices,nfmt(d.groupCount),nfmt(d.sampleCount),esc(d.grade),esc(d.last||'—')];
+  });
+  $('compare-scope').textContent=isNational
+    ? config.nationalDate+' 기준 Ibaity 주별 가격 범위 중간값 · 인구는 2024년 총조사 기준'
+    : '적용 조건　'+scopeName()+' · 최근 '+$('days').value+'일 · 단지별 ㎡당 호가 중앙값의 중앙값';
+  $('compare-table').innerHTML=rows.length?table(head,rows):'<p class="empty">비교할 '+(isNational?'주':'지역')+'을 선택하세요.</p>';
+}
+
 function renderCompare(){
+  const isComplex=activeMode==='complex', isNational=activeMode==='national';
+  const source=items(), selected=comparisonSelections[activeMode];
+  const names={complex:'단지',region:'지역',national:'이라크 주별'};
+  const title=names[activeMode]+' 비교';
+  $('compare-title').textContent=title;
+  $('compare-nav').textContent=title;
+  $('compare-subtitle').textContent=isComplex?'동일 면적 환산 · 단지명 클릭 시 분기별 추이':'㎡당 가격 · 100㎡ 환산';
+  if(renderedComparisonMode!==activeMode){
+    const sortOptions=isNational
+      ? [['usd','㎡당 가격'],['population','인구'],['housingPer1000','천 명당 주택']]
+      : [['iqd','㎡당 호가'],isComplex?['units','세대수']:['groupCount','집계 단지 수'],['sampleCount','표본수']];
+    $('compare-sort').innerHTML=sortOptions.map(([field,label],i)=>
+      '<option value="'+field+':desc">'+label+(i?' 많은 순':' 높은 순')+'</option>'+
+      '<option value="'+field+':asc">'+label+(i?' 적은 순':' 낮은 순')+'</option>'
+    ).join('');
+    $('compare-sort').value=comparisonSort[activeMode];
+    $('choices').innerHTML=Object.entries(source).map(([k,d])=>'<button type="button" data-key="'+esc(k)+'">'+esc(d.nameKr)+'</button>').join('');
+    renderedComparisonMode=activeMode;
+  }
+  const total=Object.keys(source).length;
+  $('compare-count').textContent=selected.size+' / '+total+'개 '+(isNational?'주':names[activeMode])+' 선택';
+  $('compare-all').disabled=selected.size===total;
+  $('compare-clear').disabled=selected.size===0;
+  $('choices').querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',selected.has(btn.dataset.key)));
+  if(!isComplex){
+    renderOtherComparison();
+    return;
+  }
   $('compare-scope').textContent='적용 조건: '+scopeName()+' · 최근 '+$('days').value+'일 · 조건을 바꾸면 단지 비교와 추이에도 함께 적용됩니다.';
-  $('compare-count').textContent=compareKeys.size+' / '+orderedComplexKeys.length+'개 단지 선택';
-  $('compare-all').disabled=compareKeys.size===orderedComplexKeys.length;
-  $('compare-clear').disabled=compareKeys.size===0;
-  $('choices').querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',compareKeys.has(btn.dataset.key)));
   const keys=sortedCompareKeys();
   $('compare-table').innerHTML=!keys.length?'<p class="empty">비교할 단지를 선택하세요.</p>':table(compareHead,compareRows(keys).map((row,j)=>row.map((v,i)=>i===0?'<button type="button" class="compare-trend-link" data-key="'+esc(keys[j])+'" title="분기별 호가 추이 보기">'+esc(v)+'</button>':v==null?'—':i===7?percent(v):[5,6].includes(i)?nfmt(v):esc(v))))+
     '<p class="note">'+currencyMode+' 기준 · 100㎡ 환산은 단지 전체 중앙 단가를 적용한 비교값입니다. 비스마야 기준 분양가와 비교하며 표본 5건 미만은 참고용입니다. 조건 미확인은 현금·완납을 뜻하지 않으며, 기재된 금액이 총액인지 원문 확인이 필요합니다.</p>';
@@ -101,17 +156,29 @@ function showComplexTrend(key){
   $('trend').scrollIntoView({block:'start'});
 }
 function initCompare(){
-  orderedComplexKeys.forEach(k=>compareKeys.add(k));
-  $('choices').innerHTML=orderedComplexKeys.map(k=>'<button type="button" data-key="'+esc(k)+'" aria-pressed="true">'+esc(complexes[k].nameKr)+'</button>').join('');
-  $('choices').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
-    const k=btn.dataset.key;
-    if(compareKeys.has(k))compareKeys.delete(k);
-    else compareKeys.add(k);
+  for(const [mode,source] of Object.entries({complex:complexes,region:districts,national})){
+    Object.keys(source).forEach(key=>comparisonSelections[mode].add(key));
+  }
+  $('choices').onclick=event=>{
+    const button=event.target.closest('button[data-key]');
+    if(!button) return;
+    const selection=comparisonSelections[activeMode], key=button.dataset.key;
+    if(selection.has(key)) selection.delete(key);
+    else selection.add(key);
     renderCompare();
-  });
-  $('compare-all').onclick=()=>{orderedComplexKeys.forEach(k=>compareKeys.add(k));renderCompare()};
-  $('compare-clear').onclick=()=>{compareKeys.clear();renderCompare()};
-  $('compare-sort').onchange=renderCompare;
+  };
+  $('compare-all').onclick=()=>{
+    Object.keys(items()).forEach(key=>comparisonSelections[activeMode].add(key));
+    renderCompare();
+  };
+  $('compare-clear').onclick=()=>{
+    comparisonSelections[activeMode].clear();
+    renderCompare();
+  };
+  $('compare-sort').onchange=()=>{
+    comparisonSort[activeMode]=$('compare-sort').value;
+    renderCompare();
+  };
 }
 function refresh(){
   recalc();
@@ -146,8 +213,8 @@ async function start(){
   ledger=book; latest=book.weeks.at(-1);config=settings;reports=gov;
   ({complexes,districts,nationalGovernorates}=place);
   orderedComplexKeys=Object.keys(complexes);orderedRegionKeys=Object.keys(districts);
-  initCompare();
   national=Object.fromEntries(nationalGovernorates.map(d=>[d.key,d]));
+  initCompare();
   $('days').innerHTML=config.windows.map(n=>'<option value="'+n+'">최근 '+n+'일</option>').join('');
   $('days').value=180;
   $('fx').value=RATE=config.fx;

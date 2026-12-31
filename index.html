@@ -16,7 +16,7 @@
 <body>
 <header><div class="wrap mast">
 <a class="logo" href="#top"><i></i>Baghdad <strong>Realty</strong></a>
-<nav><a href="#units">비스마야</a><a href="#market">시세 지도</a><a href="#compare">단지 비교</a><a href="#trend">가격 추이</a><a href="#news">부동산 뉴스</a></nav>
+<nav><a href="#units">비스마야</a><a href="#market">시세 지도</a><a href="#compare" id="compare-nav">단지 비교</a><a href="#trend">가격 추이</a><a href="#news">부동산 뉴스</a></nav>
 <div class="currency"><button id="btn-usd" aria-pressed="true">USD</button><button id="btn-iqd" aria-pressed="false">IQD</button></div>
 </div></header>
 <main class="wrap" id="top">
@@ -72,7 +72,7 @@
 
 
 </section>
-<section id="compare"><div class="heading"><h2>단지 비교</h2><span>동일 면적 환산 · 단지명 클릭 시 분기별 추이</span></div>
+<section id="compare"><div class="heading"><h2 id="compare-title">단지 비교</h2><span id="compare-subtitle">동일 면적 환산 · 단지명 클릭 시 분기별 추이</span></div>
 <p class="note" id="compare-scope" aria-live="polite"></p>
 <div class="compare-tools">
   <button id="compare-all" type="button">전체 선택</button><button id="compare-clear" type="button">전체 해제</button>
@@ -125,6 +125,6 @@
 <script src="./assets/google-basemap.js?v=20261231places"></script>
 <script src="./assets/map.js?v=20261231national2"></script>
 <script src="./assets/news.js"></script>
-<script src="./assets/app.js?v=20261231d"></script>
+<script src="./assets/app.js?v=20261231compare"></script>
 </body></html>
 
