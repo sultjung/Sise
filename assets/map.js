@@ -585,7 +585,7 @@ function initMap(){
   }
   map.on('move zoom',()=>{if(activeMode!=='complex') scheduleCalloutLayout();});
   map.on('moveend zoomend resize',scheduleCalloutLayout);
-  map.on('moveend',()=>{if(activeMode!=='national'&&Object.values(educationEnabled).some(Boolean)) loadEducationForCurrentView();});
+  map.on('moveend',()=>{if(!usesGoogleFacilities()) loadEducationForCurrentView();});
 
   let legendDiv;
   const legend=L.control({position:'topright'});
@@ -608,6 +608,23 @@ function initMap(){
   let educationError='';
   let educationLoadedTypes='';
   let bundledEducationPromise=null;
+  let facilityRevision=0;
+  let googleFacilityResults=null;
+
+  function usesGoogleFacilities(){
+    return document.getElementById('map-frame').classList.contains('google-active');
+  }
+
+  map.on('basemapchange',()=>{
+    facilityRevision++;
+    educationLoading=false;
+    educationError='';
+    educationLoadedMode=null;
+    googleFacilityResults=null;
+    clearEducationLayers();
+    updateLegend();
+    loadEducationForCurrentView();
+  });
 
   function classifyEducation(tags={}){
     const name=String(tags.name||tags['name:ar']||tags['name:en']||'');
@@ -767,11 +784,106 @@ function initMap(){
     }catch(error){ /* storage quota or private mode */ }
   }
 
+  function addFacilityMarker(position,type,name,placeId){
+    const label=type==='unknown'?'학교 · 학급 구분 미확인':educationTypes[type].label;
+    const marker=L.marker(position,{pane:'educationPane',icon:L.divIcon({
+      className:'facility-marker',html:educationIconSvg(type,'map'),iconSize:[14,14],iconAnchor:[7,7]
+    })});
+    const tooltip=document.createElement('span');
+    tooltip.textContent=name;
+    marker.bindTooltip(tooltip,{direction:'top',offset:[0,-4],opacity:.96});
+    const googleLink=placeId
+      ? '<span><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(name)+'&amp;query_place_id='+encodeURIComponent(placeId)+'">Google 지도에서 보기 ↗</a></span>'
+      : '';
+    marker.bindPopup(`<div class="education-popup"><b>${escapeEducationText(name)}</b><span>${label}</span>${googleLink}</div>`,{closeButton:true,autoPan:false});
+    marker.on('click',event=>L.DomEvent.stopPropagation(event));
+    marker.addTo(educationLayers[type]);
+  }
+
+  async function searchGoogleFacilities(bounds,types){
+    const center=bounds.getCenter();
+    const radius=Math.ceil(Math.max(center.distanceTo(bounds.getNorthEast()),center.distanceTo(bounds.getNorthWest())));
+    if(radius>50000){
+      educationError='학교·병원을 검색하려면 지도를 확대해 주세요.';
+      updateLegend();
+      return;
+    }
+    const revision=++facilityRevision;
+    educationLoading=true;
+    educationError='';
+    updateLegend();
+    const schoolTypes=['primary','middle','high'].filter(type=>types.includes(type));
+    const requests=[];
+    if(schoolTypes.length){
+      requests.push({group:'school',includedTypes:[
+        'school',...(schoolTypes.includes('primary')?['primary_school']:[]),
+        ...(schoolTypes.some(type=>type!=='primary')?['secondary_school']:[])
+      ]});
+    }
+    if(types.includes('university')) requests.push({group:'university',includedTypes:['university']});
+    if(types.includes('hospital')) requests.push({group:'hospital',includedTypes:['hospital']});
+
+    try{
+      const {Place}=await google.maps.importLibrary('places');
+      if(revision!==facilityRevision) return;
+      const responses=await Promise.allSettled(requests.map(async ({group,includedTypes})=>{
+        const {places}=await Place.searchNearby({
+          fields:['id','displayName','location','types'],
+          locationRestriction:{center:{lat:center.lat,lng:center.lng},radius:Math.max(radius,1)},
+          includedTypes,maxResultCount:20,rankPreference:'DISTANCE',language:'ar'
+        });
+        return {group,places};
+      }));
+      if(revision!==facilityRevision||!usesGoogleFacilities()||activeMode==='national') return;
+      clearEducationLayers();
+      const seen=new Set();
+      for(const response of responses){
+        if(response.status!=='fulfilled') continue;
+        const {group,places}=response.value;
+        for(const place of places){
+          if(!place.location||!place.id||seen.has(place.id)) continue;
+          const point=L.latLng(place.location.lat(),place.location.lng());
+          if(!bounds.contains(point)) continue;
+          const name=place.displayName||'';
+          const type=group!=='school'?group:place.types?.includes('primary_school')?'primary':classifyEducation({amenity:'school',name});
+          if(!type||(group==='school'&&!['primary','middle','high','unknown'].includes(type))) continue;
+          if(type!=='unknown'&&!educationEnabled[type]) continue;
+          if(type==='unknown'&&!['primary','middle','high'].some(key=>educationEnabled[key])) continue;
+          seen.add(place.id);
+          addFacilityMarker(point,type,name||educationTypes[type].label,place.id);
+        }
+      }
+      googleFacilityResults=seen.size;
+      const failures=responses.filter(result=>result.status==='rejected').length;
+      if(failures) educationError=failures===responses.length
+        ? 'Google Places 검색 실패 · API 사용 설정을 확인해 주세요.'
+        : '일부 시설을 불러오지 못했습니다.';
+    }catch(error){
+      if(revision===facilityRevision) educationError='Google Places를 불러오지 못했습니다.';
+    }finally{
+      if(revision===facilityRevision){
+        educationLoading=false;
+        setEducationLayerVisibility();
+        updateLegend();
+      }
+    }
+  }
+
   async function loadEducationForCurrentView(){
-    if(activeMode==='national'||educationLoading) return;
+    if(activeMode==='national') return;
     const bounds=map.getBounds();
     const requestedTypes=Object.keys(educationEnabled).filter(type=>educationEnabled[type]).sort();
     if(!requestedTypes.length) return;
+    if(usesGoogleFacilities()){
+      await searchGoogleFacilities(bounds,requestedTypes);
+      return;
+    }
+    if(educationLoading) return;
+    const revision=facilityRevision;
+    await loadOpenStreetMapFacilities(bounds,requestedTypes,revision);
+  }
+
+  async function loadOpenStreetMapFacilities(bounds,requestedTypes,revision){
     const requestedTypesKey=requestedTypes.join(',');
     if(!educationError&&educationLoadedMode===activeMode&&educationLoadedTypes===requestedTypesKey&&educationLoadedBounds&&educationLoadedBounds.contains(bounds)) return;
     educationLoading=true;
@@ -800,20 +912,12 @@ function initMap(){
         elements=data.elements||[];
         saveEducationCache(activeMode,bounds,requestedTypes,elements);
       }
+      if(revision!==facilityRevision) return;
       clearEducationLayers();
       const universities=new Map(),seen=new Set();
-      const addMarker=(element,type,displayName)=>{
-        const lat=Number(element.lat??element.center?.lat),lng=Number(element.lon??element.center?.lon);
-        const marker=L.marker([lat,lng],{pane:'educationPane',icon:L.divIcon({
-          className:'facility-marker',
-          html:educationIconSvg(type,'map'),
-          iconSize:[14,14],iconAnchor:[7,7]
-        })});
-        marker.bindTooltip(displayName,{direction:'top',offset:[0,-4],opacity:.96});
-        marker.bindPopup(`<div class="education-popup"><b>${escapeEducationText(displayName)}</b><span>${type==='unknown'?'School (level unknown)':type==='hospital'?'Hospital':educationTypes[type].label}</span></div>`,{closeButton:true,autoPan:false});
-        marker.on('click',event=>L.DomEvent.stopPropagation(event));
-        marker.addTo(educationLayers[type]);
-      };
+      const addMarker=(element,type,name)=>addFacilityMarker(
+        [Number(element.lat??element.center?.lat),Number(element.lon??element.center?.lon)],type,name
+      );
       elements.forEach(element=>{
         const tags=element.tags||{},type=classifyEducation(tags);
         if(!type) return;
@@ -838,15 +942,18 @@ function initMap(){
       educationLoadedTypes=requestedTypesKey;
       educationLoadedBounds=bounds;
     }catch(error){
+      if(revision!==facilityRevision) return;
       clearEducationLayers();
       educationLoadedMode=null;
       educationLoadedTypes='';
       educationLoadedBounds=null;
       educationError='학교·병원 위치를 불러오지 못했습니다. 범례를 다시 눌러 재시도해 주세요.';
     }finally{
-      educationLoading=false;
-      setEducationLayerVisibility();
-      updateLegend();
+      if(revision===facilityRevision){
+        educationLoading=false;
+        setEducationLayerVisibility();
+        updateLegend();
+      }
     }
   }
 
@@ -854,16 +961,23 @@ function initMap(){
     educationEnabled[type]=!educationEnabled[type];
     setEducationLayerVisibility();
     if(educationEnabled[type]) loadEducationForCurrentView();
+    else if(usesGoogleFacilities()) googleFacilityResults=null;
     updateLegend();
   }
 
   function educationControlsHtml(){
     if(activeMode==='national') return '';
     const buttons=Object.entries(educationTypes).filter(([type])=>type!=='unknown').map(([type,item])=>`<button type="button" class="education-toggle${educationEnabled[type]?' active':''}" data-education-type="${type}" aria-pressed="${educationEnabled[type]}">${educationIconSvg(type,'legend')}${item.label}</button>`).join('');
-    return `<div class="education-controls"><strong>학교·병원 표시</strong>${buttons}${educationLoading?'<span class="education-loading">학교·병원 위치 불러오는 중…</span>':educationError?`<span class="education-loading">${educationError}</span>`:'<span class="education-note">아이콘을 클릭하면 지도에 표시됩니다</span>'}</div>`;
+    const googleSource=usesGoogleFacilities();
+    const canSearch=googleSource&&Object.values(educationEnabled).some(Boolean);
+    const search=canSearch?`<button type="button" class="education-toggle" data-facility-search ${educationLoading?'disabled':''}>이 영역 검색</button>`:'';
+    const source=googleSource?'Google Maps':'OpenStreetMap';
+    const results=googleSource&&googleFacilityResults!==null?` · 검색 결과 ${googleFacilityResults}곳`:'';
+    return `<div class="education-controls"><strong>학교·병원 표시</strong>${buttons}${search}<span class="education-note">${source}${results}</span>${educationLoading?'<span class="education-loading">학교·병원 위치 불러오는 중…</span>':educationError?`<span class="education-loading">${educationError}</span>`:'<span class="education-note">아이콘을 클릭하면 지도에 표시됩니다</span>'}</div>`;
   }
 
   function bindEducationControls(){
+    legendDiv.querySelector('[data-facility-search]')?.addEventListener('click',loadEducationForCurrentView);
     legendDiv.querySelectorAll('[data-education-type]').forEach(button=>{
       button.addEventListener('click',()=>toggleEducationType(button.dataset.educationType));
     });
@@ -1058,7 +1172,7 @@ function initMap(){
       map.fitBounds(complexBounds,{padding:[24,24]});
     }
     refresh();setEducationLayerVisibility();updateLegend();
-    if(activeMode!=='national'&&Object.values(educationEnabled).some(Boolean)) loadEducationForCurrentView();
+    if(!usesGoogleFacilities()) loadEducationForCurrentView();
     setTimeout(scheduleCalloutLayout,80);
   }
 

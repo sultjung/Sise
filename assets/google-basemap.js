@@ -25,6 +25,7 @@ async function attachGoogleBasemap(map, osmLayer) {
     raf = requestAnimationFrame(syncCamera);
   }
   function showOSM(message) {
+    const wasActive = active;
     active = false;
     cancelAnimationFrame(raf);
     frame.classList.remove('google-active');
@@ -32,9 +33,11 @@ async function attachGoogleBasemap(map, osmLayer) {
     if (!map.hasLayer(osmLayer)) osmLayer.addTo(map);
     setButtons('osm');
     status.textContent = message || 'OpenStreetMap';
+    if(wasActive) map.fire('basemapchange');
   }
   function showGoogle(type) {
     if (failed || !googleMap) return;
+    const wasActive = active;
     selected = type;
     active = true;
     base.style.visibility = 'visible';
@@ -44,6 +47,7 @@ async function attachGoogleBasemap(map, osmLayer) {
     if (map.hasLayer(osmLayer)) map.removeLayer(osmLayer);
     setButtons(type);
     status.textContent = 'Google Maps';
+    if(!wasActive) map.fire('basemapchange');
     map.fire('moveend');
   }
   function fail(message) {
