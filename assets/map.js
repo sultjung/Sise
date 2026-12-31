@@ -315,6 +315,7 @@ function initMap(){
       const lineObstacles=obstacles.concat(otherAnchors.filter(other=>item.point.distanceTo(other.point)>8)
         .map(other=>rectAt(other.point.x,other.point.y,6,6)));
       const candidates=[];
+      const basraClearance=Math.max(8,Math.min(60,bottom-item.point.y-item.height-12));
       for(let step=-16;step<16;step++){
         const angle=direction+step*Math.PI/16;
         const ux=Math.cos(angle),uy=Math.sin(angle);
@@ -323,7 +324,7 @@ function initMap(){
           const x=item.point.x+ux*(edge+gap),y=item.point.y+uy*(edge+gap);
           const rect=rectAt(x,y,item.width,item.height,5);
           if(rect.left<10||rect.right>size.x-10||rect.top<10||rect.bottom>bottom) continue;
-          if(isBasra&&rect.top<item.point.y+8) continue;
+          if(isBasra&&rect.top<item.point.y+basraClearance) continue;
           const end=connectorEnd(item.point,{...item,x,y});
           if(blocked.some(box=>overlapArea(rect,box))||lineObstacles.some(box=>segmentHitsRect(item.point,end,box))) continue;
           candidates.push({x,y,rect,end,score:gap*1.2+Math.abs(step)*9});
