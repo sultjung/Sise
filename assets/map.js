@@ -337,19 +337,36 @@ function initMap(){
       positions.push({item,candidates});
     }
 
+    const compatible=(item,candidate,otherItem,other)=>
+      !overlapArea(candidate.rect,other.rect)&&!segmentHitsRect(item.point,candidate.end,other.rect)&&
+      !segmentHitsRect(otherItem.point,other.end,candidate.rect)&&!linesTouch(item.point,candidate.end,otherItem.point,other.end);
     const bySpace=positions.slice().sort((a,b)=>a.candidates.length-b.candidates.length);
     let best=[];
     for(const order of [positions,bySpace,bySpace.slice().reverse()]){
       const placed=[];
       for(const {item,candidates} of order){
-        const candidate=candidates.find(({rect,end})=>placed.every(other=>
-          !overlapArea(rect,other.rect)&&!segmentHitsRect(item.point,end,other.rect)&&
-          !segmentHitsRect(other.item.point,other.end,rect)&&!linesTouch(item.point,end,other.item.point,other.end)));
+        const candidate=candidates.find(candidate=>placed.every(other=>compatible(item,candidate,other.item,other)));
         if(candidate) placed.push({...candidate,item});
       }
       if(placed.length>best.length) best=placed;
       if(best.length===items.length) break;
     }
+    // Try alternate placements when a tight cluster blocks a later label.
+    let attempts=360;
+    function search(remaining,placed){
+      if(placed.length>best.length) best=placed;
+      if(!remaining.length||best.length===items.length||attempts--<=0) return;
+      remaining.sort((a,b)=>a.candidates.length-b.candidates.length);
+      const [{item,candidates},...rest]=remaining;
+      for(const candidate of candidates){
+        const next=rest.map(({item:other,candidates:choices})=>({
+          item:other,candidates:choices.filter(choice=>compatible(item,candidate,other,choice))
+        }));
+        if(next.every(entry=>entry.candidates.length)) search(next,[...placed,{...candidate,item}]);
+        if(best.length===items.length||attempts<=0) return;
+      }
+    }
+    if(best.length<items.length&&bySpace.every(entry=>entry.candidates.length)) search(bySpace,[]);
     return new Map(best.map(position=>[position.item.key,position]));
   }
 
