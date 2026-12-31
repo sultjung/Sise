@@ -184,12 +184,6 @@ function initMap(){
     const t=length2 ? Math.max(0,Math.min(1,((point.x-a.x)*ab.x+(point.y-a.y)*ab.y)/length2)) : 0;
     return L.point(a.x+ab.x*t,a.y+ab.y*t);
   }
-  function nationalLeaderOrigin(key,labelPoint){
-    const fallback=nationalGovernorates.find(d=>d.key===key)?.coords;
-    // Governorate labels are connected from the governorate capital, not from
-    // whichever boundary point happens to be closest to the label.
-    return fallback ? {latLng:L.latLng(fallback),point:map.latLngToContainerPoint(fallback)} : null;
-  }
   // Label directions follow the way users normally read Iraq geographically:
   // Anbar to the west, the Kurdish governorates to the north, the southern
   // governorates toward the bottom, and Baghdad directly above its capital.
@@ -198,7 +192,7 @@ function initMap(){
     nineveh:[-12,-112],duhok:[18,-112],erbil:[-30,-105],sulaymaniyah:[80,-92],
     kirkuk:[72,-74],salahaddin:[-72,-84],diyala:[92,-58],baghdad:[0,-96],
     babel:[-40,-82],karbala:[-88,-48],najaf:[-112,4],diwaniyah:[-82,42],
-    muthanna:[-105,84],wasit:[100,24],dhi_qar:[92,70],maysan:[112,32],basra:[118,72]
+    muthanna:[-105,84],wasit:[100,24],dhi_qar:[92,70],maysan:[112,32],basra:[0,82]
   };
   try{
     const savedOffsets=JSON.parse(localStorage.getItem(SAVED_NATIONAL_OFFSETS_KEY)||'null');
@@ -289,7 +283,7 @@ function initMap(){
     return L.point(label.x+dx*scale,label.y+dy*scale);
   }
 
-  function placeComplexCallouts(items,size,obstacles,bottom){
+  function placeCallouts(items,size,obstacles,bottom,isNational){
     const center=map.latLngToContainerPoint(complexBounds.getCenter());
     const segmentHitsRect=(start,end,rect)=>{
       let first=0,last=1;
@@ -314,7 +308,8 @@ function initMap(){
     };
     const positions=[];
     for(const item of items){
-      const direction=item.manualAngle??Math.atan2(item.point.y-center.y,item.point.x-center.x);
+      const isBasra=isNational&&item.key==='basra';
+      const direction=isBasra?Math.PI/2:isNational?item.preferredAngle:(item.manualAngle??Math.atan2(item.point.y-center.y,item.point.x-center.x));
       const otherAnchors=items.filter(other=>other!==item);
       const blocked=obstacles.concat(otherAnchors.map(other=>rectAt(other.point.x,other.point.y,8,8)));
       const lineObstacles=obstacles.concat(otherAnchors.filter(other=>item.point.distanceTo(other.point)>8)
@@ -328,6 +323,7 @@ function initMap(){
           const x=item.point.x+ux*(edge+gap),y=item.point.y+uy*(edge+gap);
           const rect=rectAt(x,y,item.width,item.height,5);
           if(rect.left<10||rect.right>size.x-10||rect.top<10||rect.bottom>bottom) continue;
+          if(isBasra&&rect.top<item.point.y+8) continue;
           const end=connectorEnd(item.point,{...item,x,y});
           if(blocked.some(box=>overlapArea(rect,box))||lineObstacles.some(box=>segmentHitsRect(item.point,end,box))) continue;
           candidates.push({x,y,rect,end,score:gap*1.2+Math.abs(step)*9});
@@ -352,7 +348,7 @@ function initMap(){
       if(best.length===items.length) break;
     }
     // Try alternate placements when a tight cluster blocks a later label.
-    let attempts=360;
+    let attempts=isNational?720:360;
     function search(remaining,placed){
       if(placed.length>best.length) best=placed;
       if(!remaining.length||best.length===items.length||attempts--<=0) return;
@@ -375,7 +371,7 @@ function initMap(){
     const isNational=activeMode==='national';
     const data=isNational ? Object.fromEntries(nationalGovernorates.map(d=>[d.key,d])) : (activeMode==='region' ? districts : complexes);
     const layers=isNational ? nationalCalloutSets : calloutSets[activeMode];
-    const selected=isNational ? null : (activeMode==='region' ? selectedDistrictKey : selectedComplexKey);
+    const selected=isNational ? selectedHistoryKey : (activeMode==='region' ? selectedDistrictKey : selectedComplexKey);
     const size = map.getSize();
     const mapRect = map.getContainer().getBoundingClientRect();
     const items = [];
@@ -413,8 +409,8 @@ function initMap(){
     items.sort((a,b)=>a.key===selected?-1:b.key===selected?1:b.neighbors-a.neighbors);
 
     const bottom=size.y-(document.getElementById('map-frame')?.classList.contains('google-active')?38:10);
-    if(activeMode==='complex'){
-      const positions=placeComplexCallouts(items,size,obstacles,bottom);
+    if(activeMode==='complex'||isNational){
+      const positions=placeCallouts(items,size,obstacles,bottom,isNational);
       items.forEach(item=>{
         const position=positions.get(item.key);
         const label=layers.labels[item.key];
@@ -430,7 +426,8 @@ function initMap(){
         layers.halos[item.key].setStyle({weight:isSelected?4:3,opacity:.8});
         layers.leaders[item.key].setStyle({weight:isSelected?2.2:1.35,opacity:isSelected?.95:.72});
         label.setLatLng(map.containerPointToLatLng(L.point(position.x,position.y)));
-        const line=[data[item.key].centroid,map.containerPointToLatLng(position.end)];
+        const origin=isNational?data[item.key].coords:data[item.key].centroid;
+        const line=[origin,map.containerPointToLatLng(position.end)];
         layers.halos[item.key].setLatLngs(line);
         layers.leaders[item.key].setLatLngs(line);
       });
@@ -462,18 +459,10 @@ function initMap(){
 
     items.forEach(item=>{
       layers.labels[item.key].setLatLng(map.containerPointToLatLng(L.point(item.x,item.y)));
-      const nationalOrigin=isNational ? nationalLeaderOrigin(item.key,L.point(item.x,item.y)) : null;
-      const anchorPoint=nationalOrigin ? nationalOrigin.point : item.point;
-      const end=connectorEnd(anchorPoint,item);
-      const origin=nationalOrigin ? nationalOrigin.latLng : data[item.key].centroid;
-      if(nationalOrigin){
-        layers.anchors[item.key].setLatLng(origin);
-        layers.halos[item.key].setLatLngs([origin,map.containerPointToLatLng(end)]);
-        layers.leaders[item.key].setLatLngs([origin,map.containerPointToLatLng(end)]);
-      }else{
-        layers.halos[item.key].setLatLngs([origin,map.containerPointToLatLng(end)]);
-        layers.leaders[item.key].setLatLngs([origin,map.containerPointToLatLng(end)]);
-      }
+      const end=connectorEnd(item.point,item);
+      const line=[data[item.key].centroid,map.containerPointToLatLng(end)];
+      layers.halos[item.key].setLatLngs(line);
+      layers.leaders[item.key].setLatLngs(line);
     });
   }
 
@@ -583,7 +572,7 @@ function initMap(){
     cancelAnimationFrame(calloutFrame);
     calloutFrame=requestAnimationFrame(layoutCallouts);
   }
-  map.on('move zoom',()=>{if(activeMode!=='complex') scheduleCalloutLayout();});
+  map.on('move zoom',()=>{if(activeMode==='region') scheduleCalloutLayout();});
   map.on('moveend zoomend resize',scheduleCalloutLayout);
 
   let legendDiv;
@@ -1117,6 +1106,10 @@ function initMap(){
     calloutSets.complex.anchors[key].openPopup();
   }
 
+  function fitNationalView(){
+    map.fitBounds(nationalBounds,{paddingTopLeft:[24,40],paddingBottomRight:[24,104],animate:false});
+  }
+
   function clearGovernorateSelection(){
     selectedHistoryKey='all';
     renderTrend();
@@ -1125,7 +1118,7 @@ function initMap(){
     Object.values(nationalCalloutSets.halos).forEach(halo=>halo.setStyle({color:'#fff',weight:5.5,opacity:.88}));
     Object.values(nationalCalloutSets.leaders).forEach(leader=>leader.setStyle({color:'#374151',weight:2.2,opacity:.94}));
     Object.values(nationalCalloutSets.anchors).forEach(anchor=>anchor.setStyle({color:'#374151',weight:2.3}));
-    map.fitBounds(nationalBounds,{padding:[24,24],duration:.6,animate:false});
+    fitNationalView();
     scheduleCalloutLayout();
   }
 
@@ -1185,7 +1178,7 @@ function initMap(){
       viewTitle.textContent='이라크 전체 주별 시세';viewSub.textContent='IRAQ GOVERNORATES';
       viewNote.textContent='Ibaity 전국 통계 기준 · 왼쪽 주별 리스트 또는 지도 표식을 클릭하면 해당 지역으로 이동합니다';
       listPanelTitle.textContent='이라크 18개 주';listPanelCount.textContent='18 GOVERNORATES';mapPanelCount.textContent='주도 기준 대표 위치';
-      map.fitBounds(nationalBounds,{padding:[24,24]});
+      fitNationalView();
     }else if(mode==='region'){
       setGreenZoneVisibility(true);
       map.removeLayer(nationalLayerGroup);map.removeLayer(calloutGroups.complex);map.addLayer(calloutGroups.region);
