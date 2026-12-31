@@ -21,29 +21,31 @@ nav{gap:clamp(18px,3.7vw,58px);font-weight:600}
 .currency button{font-size:12px;min-height:30px;padding:4px 13px;border:none;background:transparent;font-weight:700}
 .currency [aria-pressed=true],#choices [aria-pressed=true],#download-excel{background:var(--dark);color:white}
 .currency [aria-pressed=true]:hover,#choices [aria-pressed=true]:hover,#download-excel:hover{background:#41454c;color:white}
-.intro{padding:66px 0 58px;align-items:flex-end;gap:24px}
+.intro{padding:40px 0 34px;align-items:flex-end;gap:24px}
 .kicker,.sub-en{font-size:12px;letter-spacing:.14em;font-weight:700;color:#bd4d00}
-h1{font-size:clamp(38px,4.2vw,60px);line-height:1.22;letter-spacing:-.057em;margin:11px 0 16px;font-weight:750}
+h1{font-size:clamp(38px,4.2vw,60px);line-height:1.22;letter-spacing:-.057em;margin:9px 0 11px;font-weight:750}
 h1 span{color:var(--orange)}
 #stamp,.intro-right,.section-note,.heading>span{font-size:14px;color:var(--grey)}
 .intro-right{gap:20px;flex-wrap:wrap}
 .intro-right input,.intro-right select{height:36px;min-height:34px;padding:5px 8px;margin-left:5px;font-weight:600;color:var(--dark)}
 .intro-right input{width:82px;text-align:right}
 section{margin-bottom:84px}
+#units{margin-bottom:60px}
+#units .heading{margin-bottom:14px}
 h2{font-size:30px;letter-spacing:-.045em;line-height:1.28}
 .heading,.section-head{margin-bottom:20px;gap:12px;flex-wrap:wrap}
 .heading>div{display:flex;gap:6px;flex-wrap:wrap}
-#cards{display:grid;grid-template-columns:repeat(3,1fr);background:var(--pale);border-top:2px solid var(--dark);padding:30px 0}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);background:var(--pale);border-top:2px solid var(--dark);padding:20px 0}
 #cards article{padding:0 clamp(20px,2.75vw,46px);min-width:0}
 #cards article+article{border-left:1px solid #d9dde0}
 .card-top h3{font-size:23px;line-height:1.25}
 .card-top small{font-size:17px}
 .card-top span,.card-bottom{font-size:13px;color:var(--grey)}
-.num{font-weight:700;font-size:clamp(22px,2.4vw,36px);letter-spacing:-.036em;margin:15px 0}
-.pair{font-size:15px;line-height:2;color:var(--grey)}
+.num{font-weight:700;font-size:clamp(22px,2.4vw,36px);letter-spacing:-.036em;line-height:1.25;margin:10px 0 12px}
+.pair{font-size:15px;line-height:1.65;color:var(--grey)}
 .pair b{font-weight:600;color:var(--dark)}
 .accent,.pair b.accent{color:#c84b00}
-.card-bottom{border-top:1px solid #dfe2e5;margin-top:17px;padding-top:14px}
+.card-bottom{border-top:1px solid #dfe2e5;margin-top:11px;padding-top:9px}
 .note,.footer-note,.map-attribution-note{font-size:13px;color:var(--grey);line-height:1.72;margin:13px 0}
 .note a,.detail a,.footer-note a,.audit a{text-decoration:underline;text-underline-offset:3px}
 summary{font-weight:600;font-size:14px;padding:13px 0}
@@ -85,17 +87,18 @@ th{background:var(--pale);font-weight:600}
 @media(max-width:960px){
   .mast{height:auto;flex-wrap:wrap;padding-top:18px;gap:12px}
   nav{order:3;flex:0 0 100%;justify-content:space-between;gap:12px;overflow:auto;white-space:nowrap;font-size:14px;padding:6px 0 14px}
-  .intro{align-items:flex-start;flex-direction:column;padding:40px 0}
+  .intro{align-items:flex-start;flex-direction:column;padding:30px 0 26px;gap:16px}
   .split{grid-template-columns:1fr}
   .district-list{max-height:250px}
   #map{min-height:550px}
   section{margin-bottom:56px}
+  #units{margin-bottom:44px}
   #cards article{padding:0 15px}
   .pair{font-size:13px}
   h2{font-size:26px}
 }
 @media(max-width:730px){
-  .intro{padding:34px 0 38px;gap:17px}
+  .intro{padding:22px 0 24px;gap:12px}
   .intro-right{gap:9px}
   .intro-right label{font-size:12px}
   .intro-right input{width:60px;margin:0}
@@ -106,9 +109,9 @@ th{background:var(--pale);font-weight:600}
   .currency button{padding:5px 10px}
   nav{font-size:13px}
   #cards{display:block;padding:0 18px}
-  #cards article{padding:18px 0;display:grid;grid-template-columns:1fr 1.24fr;gap:3px 8px}
+  #cards article{padding:12px 0;display:grid;grid-template-columns:1fr 1.24fr;gap:3px 8px}
   #cards article+article{border:0;border-top:1px solid #d6dade}
-  .card-top{grid-row:1;grid-column:1/-1;margin-bottom:6px}
+  .card-top{grid-row:1;grid-column:1/-1;margin-bottom:3px}
   .card-top h3{font-size:20px}
   .num{grid-row:2/4;margin:0;font-size:clamp(16px,4.7vw,24px);align-self:center}
   .card-bottom{grid-row:4;border:none;padding:0;margin:0;font-size:11px;align-self:center}
